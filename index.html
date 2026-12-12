@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroVision AI: metodología CRISP-ML(Q)</title>
+<meta name="claude:search" content="Página explicativa de la metodología CRISP-ML(Q) aplicada a la clasificación de imágenes, recorrida fase por fase con un diagrama de flujo interactivo. Cada módulo explica lo necesario para entenderlo, lo ejecutado en el proyecto AgroVision AI con sus gráficos y el código esencial que lo implementa. Diseño corporativo en azul índigo y cian, a modo de guía técnica o manual web.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--deep:#0C0F1F;--ind:#22247B;--brand:#3434C2;--blue:#4C6FD6;--cyan:#18C8E0;--cyan-t:#0E8FA3;
+--bg:light-dark(#ffffff,#0b0e1c);--soft:light-dark(#F1F5FD,#141a33);--soft2:light-dark(#DCE6F8,#1d2550);--line:light-dark(#D5DDEB,#2a3260);
+--ink:light-dark(#141B33,#E6EAF6);--muted:light-dark(#5F6B80,#A3ADC8);--head:light-dark(#22247B,#B9C6F2);--codebg:#0f1330}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.12;margin:0;color:var(--head);letter-spacing:-.01em}
+p{margin:0 0 .9em}strong{color:var(--head);font-weight:650}a{color:var(--brand)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:.6em 0 1.2em}
+th{background:var(--ind);color:#fff;text-align:left;font-weight:600;padding:9px 10px;font-size:13.5px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--head)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:50;background:var(--deep);border-bottom:3px solid var(--cyan)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.top img{height:40px;width:auto}
+.top nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.top nav a{flex:none;color:#C9D3F2;text-decoration:none;font-size:14px;font-weight:600;padding:8px 11px;border-radius:6px}
+.top nav a:hover,.top nav a:focus-visible{background:#22247B;color:#fff;outline:none}
+@media(max-width:700px){.top .wrap{gap:10px}.top img{height:32px}}
+</style>
+<header class="top"><div class="wrap">
+<img src="logo_h.png" alt="DAiMViXiOn">
+<nav aria-label="Secciones">
+<a href="#mapa">Metodología</a><a href="#f01">F01</a><a href="#f02">F02</a><a href="#f03">F03</a><a href="#f04">F04</a><a href="#f05">F05</a><a href="#f06">F06</a><a href="#cierre">Veredicto</a>
+</nav>
+</div></header>
+
+<style>
+.hero{background:var(--deep);color:#E6EAF6;padding:44px 0 36px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-80px;width:560px;height:560px;background:url(logo_sq.png) center/contain no-repeat;opacity:.07;pointer-events:none}
+.hero .kick{color:var(--cyan);font-weight:700;font-size:14px;margin-bottom:10px}
+.hero h1{color:#fff;font-size:clamp(32px,5vw,50px);line-height:1.05;max-width:900px;font-weight:800}
+.hero .lead{font-size:18px;color:#C9D3F2;max-width:780px;margin:16px 0 26px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:900px}
+.facts div{border:1px solid #2E3F8F;border-radius:8px;padding:12px 14px;background:#121736}
+.facts b{display:block;font-size:30px;color:#fff;line-height:1.1}
+.facts span{font-size:13px;color:#9FB0E0}
+</style>
+<section class="hero"><div class="wrap">
+<div class="kick">Caso aplicado 03 del programa Visión por Computador: Detección y Seguimiento</div>
+<h1>De la necesidad del negocio a un sistema de visión confiable: la metodología completa, paso a paso</h1>
+<p class="lead">Esta página recorre la metodología CRISP-ML(Q) aplicada al proyecto AgroVision AI, la clasificación fitosanitaria de hojas de yuca a partir de fotografías de campo. Cada fase reúne lo necesario para entenderla, lo que se ejecutó en el proyecto con sus gráficos reales y las partes del código que hacen posible cada acción.</p>
+<div class="facts">
+<div><b>6</b><span>fases CRISP-ML(Q)</span></div>
+<div><b>17</b><span>módulos ejecutables</span></div>
+<div><b>6</b><span>compuertas de calidad</span></div>
+<div><b>5</b><span>clases diagnósticas</span></div>
+<div><b>4</b><span>salidas operativas del sistema</span></div>
+</div>
+</div></section>
+
+<style>
+.mapa{background:linear-gradient(180deg,var(--deep) 0,var(--deep) 120px,var(--bg) 120px);padding:0 0 40px}
+.flow{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 12px 40px rgba(12,15,31,.18)}
+.flow h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.flow .sub{color:var(--muted);margin-bottom:18px;max-width:820px}
+.lane{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;position:relative}
+.ph{display:flex;flex-direction:column;gap:7px;position:relative}
+.ph>a.phh{display:block;text-decoration:none;background:var(--ind);color:#fff;border-radius:10px;padding:10px 12px;min-height:84px}
+.ph>a.phh b{display:block;font-size:13px;color:var(--cyan);font-weight:700}
+.ph>a.phh span{font-size:14.5px;font-weight:650;line-height:1.25;display:block;margin-top:3px}
+.ph:not(:last-child)>a.phh::after{content:"";position:absolute;right:-13px;top:38px;border:7px solid transparent;border-left:9px solid var(--cyan);z-index:2}
+.md{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.25;min-height:44px;transition:background .15s,border-color .15s}
+.md i{font-style:normal;flex:none;font-weight:700;color:#fff;background:var(--brand);border-radius:5px;padding:2px 6px;font-size:12px}
+.md:hover,.md:focus-visible,.md.on{background:var(--soft2);border-color:var(--brand);outline:none}
+.qg{margin-top:auto;align-self:flex-start;background:var(--cyan);color:var(--deep);font-weight:800;font-size:12.5px;padding:5px 10px;border-radius:20px}
+.panel{margin-top:18px;border-left:4px solid var(--cyan);background:var(--soft);border-radius:0 10px 10px 0;padding:14px 16px;min-height:96px}
+.panel b{color:var(--head);font-size:17px}.panel p{margin:.35em 0 0;color:var(--ink)}
+.panel small{color:var(--muted)}
+.cyc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.cyc div{border-top:3px solid var(--brand);background:var(--soft);padding:10px 12px;border-radius:0 0 8px 8px;font-size:14px}
+.cyc b{display:block;color:var(--head);margin-bottom:2px}
+@media(max-width:980px){.lane{grid-template-columns:repeat(3,minmax(0,1fr))}.ph:nth-child(3)>a.phh::after{display:none}}
+@media(max-width:620px){.lane{grid-template-columns:minmax(0,1fr)}.ph>a.phh::after{display:none}.cyc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ph>a.phh{min-height:0}}
+</style>
+<section class="mapa" id="mapa"><div class="wrap">
+<div class="flow">
+<h2>Diagrama de flujo de la metodología</h2>
+<p class="sub">Seis fases, diecisiete módulos y una compuerta de calidad al final de cada fase. Cada módulo lee los artefactos versionados del anterior, verifica su huella y no avanza si el control previo está en FAILED. Al pasar el cursor por un módulo se muestra la pregunta que responde; al pulsarlo, la página salta a su explicación.</p>
+<div class="lane" id="lane">
+<div class="ph"><a class="phh" href="#f01"><b>F01</b><span>Comprensión del problema</span></a>
+<a class="md" href="#m00" data-q="¿Qué decisión se mejora, qué clases se distinguen, cuánto cuesta cada error y qué resultado mínimo hace útil al sistema?"><i>00</i>Especificación del problema</a>
+<span class="qg">QG-01</span></div>
+<div class="ph"><a class="phh" href="#f02"><b>F02</b><span>Inteligencia de datos</span></a>
+<a class="md" href="#m01" data-q="¿Qué archivos existen, cuáles son imágenes válidas dentro del alcance y cómo se identifican de forma inequívoca?"><i>01</i>Ingesta de datos</a>
+<a class="md" href="#m02" data-q="¿Los datos tienen la calidad, la diversidad y la independencia que exige una evaluación honesta?"><i>02</i>Inteligencia de datos</a>
+<a class="md" href="#m03" data-q="¿Cómo ve los datos un modelo preentrenado, qué clases se confunden y cómo se sella un test representativo?"><i>03</i>Inteligencia semántica</a>
+<a class="md" href="#m04" data-q="¿Cuánto ruido tienen las etiquetas, dónde está y qué revisión humana es posible con el presupuesto?"><i>04</i>Inteligencia de etiquetas</a>
+<span class="qg">QG-02</span></div>
+<div class="ph"><a class="phh" href="#f03"><b>F03</b><span>Ingeniería de datos y diseño experimental</span></a>
+<a class="md" href="#m05" data-q="¿Cómo se reparte el desarrollo entre entrenamiento, validación y calibración sin fugas y con soporte por clase?"><i>05</i>Preparación de datos</a>
+<a class="md" href="#m06" data-q="¿Los datos llegan al modelo de forma correcta, determinista y suficientemente rápida?"><i>06</i>Canalización de datos</a>
+<span class="qg">QG-03</span></div>
+<div class="ph"><a class="phh" href="#f04"><b>F04</b><span>Modelos de referencia</span></a>
+<a class="md" href="#m07" data-q="¿Qué desempeño dan los métodos simples y qué nivel debe superar un modelo complejo para justificar su costo?"><i>07</i>Líneas base</a>
+<a class="md" href="#m08" data-q="¿Qué modelo preentrenado ofrece el mejor punto de partida dentro de la latencia y el presupuesto?"><i>08</i>Modelos fundacionales</a>
+<span class="qg">QG-04</span></div>
+<div class="ph"><a class="phh" href="#f05"><b>F05</b><span>Clasificación de alto desempeño</span></a>
+<a class="md" href="#m09" data-q="¿Ajustar el modelo preentrenado mejora al congelado lo suficiente como para justificar su costo?"><i>09</i>Transferencia y PEFT</a>
+<a class="md" href="#m10" data-q="¿Algún tratamiento del desbalance o del ruido mejora la clase más débil sin perjudicar el conjunto?"><i>10</i>Desbalance y ruido</a>
+<a class="md" href="#m11" data-q="¿Una búsqueda de hiperparámetros con presupuesto controlado mejora la receta vigente?"><i>11</i>Optimización avanzada</a>
+<a class="md" href="#m12" data-q="¿Las probabilidades son fiables, qué acción minimiza el costo, cuándo abstenerse y qué rechazar?"><i>12</i>Confiabilidad</a>
+<a class="md" href="#m13" data-q="¿Dónde se equivoca el sistema, por qué y en qué se fija para decidir?"><i>13</i>Explicabilidad y errores</a>
+<a class="md" href="#m14" data-q="¿El sistema congelado cumple los criterios del contrato en datos que nunca vio?"><i>14</i>Evaluación final</a>
+<a class="md" href="#m15" data-q="¿Puede otra persona auditar el proyecto completo y decidir sobre su despliegue?"><i>15</i>Documentación y gobierno</a>
+<span class="qg">QG-05</span></div>
+<div class="ph"><a class="phh" href="#f06"><b>F06</b><span>Replicación metodológica</span></a>
+<a class="md" href="#m16" data-q="¿La metodología se ejecuta en otro dominio cambiando solo el contrato, y con qué costo?"><i>16</i>Replicación</a>
+<span class="qg">QG-06</span></div>
+</div>
+<div class="panel" id="panel" aria-live="polite"><b>Seleccione un módulo</b><p>La pregunta que responde cada módulo aparece aquí. Cada módulo termina con un checkpoint (CP-00 a CP-16) y cada fase con una compuerta (QG-01 a QG-06) que decide si el proyecto puede avanzar.</p></div>
+<div class="cyc">
+<div><b>Requisitos</b>Qué debe cumplir la fase y qué la limita.</div>
+<div><b>Tareas</b>Qué se ejecuta concretamente para cumplirlos.</div>
+<div><b>Riesgos</b>Qué puede salir mal y con qué probabilidad.</div>
+<div><b>Aseguramiento</b>Cómo se comprueba que no salió mal.</div>
+</div>
+</div>
+</div></section>
+
+<style>
+.sec{padding:48px 0}
+.sec h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:12px}
+.lead2{font-size:18px;color:var(--muted);max-width:860px;margin-bottom:24px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:820px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.fig{margin:14px 0 22px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;break-inside:avoid}
+.fig img{display:block;width:100%;height:auto;border-radius:4px;cursor:zoom-in}
+.fig figcaption{font-size:14px;color:#3D4760;margin-top:8px;line-height:1.45}
+.fig figcaption b{color:#22247B}
+.fig.nb figcaption::before{content:"Salida del proyecto";display:inline-block;background:var(--cyan-t);color:#fff;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:4px;margin-right:7px;vertical-align:1px}
+.fig.w70{max-width:760px}.fig.w55{max-width:600px}
+.call{border-left:4px solid var(--brand);background:var(--soft);border-radius:0 10px 10px 0;padding:14px 16px;margin:14px 0 20px}
+.call>b:first-child{display:block;color:var(--head);margin-bottom:4px}
+.call.warn{border-left-color:var(--deep);background:light-dark(#EEF1F6,#171b30)}
+.call.key{border-left-color:var(--cyan)}
+.call p:last-child{margin-bottom:0}
+.math{font-family:"JetBrains Mono",ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0 16px;font-size:14.5px;overflow-x:auto;white-space:pre;color:var(--head)}
+</style>
+<section class="sec" id="base"><div class="wrap">
+<h2>La lógica que sostiene todo el recorrido</h2>
+<p class="lead2">Antes de entrar en las fases conviene conocer cuatro piezas que aparecen en todos los módulos: el ciclo CRISP-ML(Q), el contrato del proyecto, la cadena de artefactos con huella y las compuertas de calidad.</p>
+
+<div class="g2">
+<div>
+<h3>Por qué un proceso y no solo un modelo</h3>
+<p>Los proyectos de clasificación de imágenes fallan casi siempre por las mismas cuatro razones: un conjunto de prueba contaminado con fotografías casi idénticas a las de entrenamiento, una meta que no puede demostrarse con los datos disponibles, una métrica que no refleja el costo real de los errores y la imposibilidad de reconstruir, meses después, con qué datos y decisiones se obtuvo el modelo. Ninguna de estas fallas se corrige con una arquitectura mejor.</p>
+<p><strong>CRISP-ML(Q)</strong>, propuesto por Studer y colaboradores en 2021, extiende el clásico CRISP-DM con una fase de monitoreo y, sobre todo, con un <strong>paso de aseguramiento de la calidad en cada fase</strong>: requisitos, tareas, riesgos y métodos de verificación. En este proyecto ese paso se materializa en un checkpoint al final de cada módulo y una compuerta al final de cada fase.</p>
+<div class="call key"><b>Principio rector</b><p>Las metas, la métrica principal, el protocolo de evaluación y la regla para adoptar un cambio se escriben antes de ver los resultados. Si se fijan después, el equipo termina eligiendo, sin quererlo, las reglas que favorecen lo obtenido.</p></div>
+</div>
+<figure class="fig"><img src="fig/d_crisp.svg" alt="Ciclo CRISP-ML(Q)" loading="lazy"><figcaption><b>Ciclo CRISP-ML(Q).</b> Seis fases alrededor de un núcleo de aseguramiento de la calidad que se aplica en cada una.</figcaption></figure>
+</div>
+
+<h3 style="margin-top:18px">El contrato del proyecto</h3>
+<p>Todo lo específico del dominio vive en un único archivo de configuración: clases y grupos de riesgo, fuentes y su rol, reglas de alcance, matriz de costos, criterios de aceptación con prioridad Must, Should o Could, protocolo experimental y presupuesto. Los diecisiete cuadernos lo leen y ninguno escribe valores propios del dominio en su código. Gracias a esa separación, cambiar de cultivo, de especialidad médica o de línea de producción es cambiar el contrato.</p>
+<div class="code"><div class="ch"><span>YAML</span><button type="button">Copiar</button></div><pre><code class="language-yaml"># configs/crops/cassava.yaml (estructura simplificada)
+crop: cassava
+classes:
+  CMD:     {name: Mosaico de la yuca, group: viral}
+  CBSD:    {name: Estría marrón, group: viral}
+  CBB:     {name: Bacteriosis, group: no_viral}
+  CGM:     {name: Ácaro verde, group: no_viral}
+  HEALTHY: {name: Sin síntomas visibles, group: sana}
+acceptance_criteria:
+  AC-03: {metric: f1_macro, op: &quot;&gt;=&quot;, target: 0.85, dataset: protected_test, priority: Must}
+  AC-04: {metric: recall_per_class, op: &quot;&gt;=&quot;, target: 0.90, dataset: protected_test, priority: Must}
+  AC-07: {metric: ece, op: &quot;&lt;=&quot;, target: 0.05, dataset: protected_test, priority: Must}
+protocol: {test_fraction: 0.15, n_seeds: 3, adoption_margin: -0.01}</code></pre></div>
+
+<div class="g2" style="margin-top:10px">
+<div>
+<h3>Artefactos con huella</h3>
+<p>El módulo 01 crea un <strong>manifiesto maestro</strong>: una fila por imagen con su ruta, fuente, etiqueta y huella SHA-256. Desde ese momento ningún módulo vuelve a recorrer carpetas: cada uno lee el artefacto versionado del anterior, verifica que su huella coincide con la registrada en el <code>output_manifest.csv</code> del módulo que lo produjo y escribe sus propios artefactos con su huella. Cada entrenamiento se inscribe además en un registro de experimentos con un identificador del tipo EXP-09-003.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def registered_sha(notebook, filename):
+    path = PATHS[&quot;results&quot;] / notebook / &quot;output_manifest.csv&quot;       # lo que el productor declaró
+    table = pd.read_csv(path)
+    match = table[table[&quot;artifact&quot;].str.endswith(filename)]
+    return match[&quot;sha256&quot;].iloc[0] if len(match) else None
+
+def verify(path, notebook):
+    expected, actual = registered_sha(notebook, path.name), sha256_file(path)
+    if expected is not None and expected != actual:
+        raise ValueError(f&quot;{path.name} no coincide con la huella registrada por {notebook}.&quot;)
+    return &quot;verificada&quot; if expected == actual else &quot;sin referencia&quot;</code></pre></div>
+</div>
+<figure class="fig"><img src="fig/d_flujo.svg" alt="Flujo de artefactos" loading="lazy"><figcaption><b>Flujo de artefactos.</b> Cada bloque es un artefacto versionado; debajo, el módulo que lo produce. El contrato se lee en todos los pasos.</figcaption></figure>
+</div>
+
+<div class="g2">
+<figure class="fig"><img src="fig/d_gate.svg" alt="Lógica de una compuerta" loading="lazy"><figcaption><b>Lógica de una compuerta.</b> Un criterio crítico incumplido detiene el proyecto; los no críticos quedan como condiciones con responsable.</figcaption></figure>
+<div>
+<h3>Checkpoints y compuertas</h3>
+<table class="stack"><thead><tr><th>Estado</th><th>Significado</th><th>Consecuencia</th></tr></thead><tbody>
+<tr><td>PASSED</td><td>Todos los criterios cumplidos.</td><td>El siguiente módulo se ejecuta sin restricciones.</td></tr>
+<tr><td>CONDITIONAL</td><td>Críticos cumplidos; algún no crítico abierto.</td><td>Se continúa y cada condición pasa al registro de riesgos.</td></tr>
+<tr><td>FAILED</td><td>Algún criterio crítico incumplido.</td><td>El módulo siguiente se niega a ejecutarse salvo dispensa registrada.</td></tr>
+</tbody></table>
+<p>Junto a los checkpoints, el proyecto mantiene cinco registros de gobierno que se actualizan al cerrar cada módulo: decisiones (DEC), riesgos (RSK), evidencias (HEC), licencias y la bitácora de accesos al test protegido.</p>
+</div>
+</div>
+
+<h3 style="margin-top:8px">Cómo se lee cada módulo en esta página</h3>
+<div class="g3">
+<div class="call"><b>Fundamento</b><p>Lo que hay que saber para entender qué hace el módulo y por qué, con gráficos explicativos y fórmulas cuando aportan.</p></div>
+<div class="call key"><b>Ejecución en AgroVision AI</b><p>Lo que se obtuvo al ejecutar el cuaderno, con sus gráficos reales y la lectura de cada resultado.</p></div>
+<div class="call warn"><b>Código esencial y buenas prácticas</b><p>Las funciones que hacen posible la acción, explicadas línea a línea, y las alternativas que un equipo experimentado considera.</p></div>
+</div>
+</div></section>
+
+<style>
+.phase{background:var(--ind);color:#E6EAF6;padding:38px 0 34px;border-top:4px solid var(--cyan)}
+.phase .pk{color:var(--cyan);font-weight:800;font-size:15px}
+.phase h2{color:#fff;font-size:clamp(30px,4vw,44px);margin:6px 0 12px}
+.phase p{max-width:880px;color:#D3DBF5;font-size:17px}
+.phase .pq{display:inline-block;background:#1A1C63;border:1px solid #3F4BB8;border-radius:8px;padding:10px 14px;color:#fff;font-weight:600;margin-top:4px}
+.mod{padding:42px 0 30px;border-bottom:1px solid var(--line)}
+.mh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin-bottom:18px}
+.mh .n{font-size:54px;font-weight:800;color:var(--brand);line-height:.9}
+.mh h3{font-size:clamp(24px,3vw,32px)}
+.mh .q{color:var(--muted);font-size:17px;margin-top:8px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 22px}
+.meta div{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.4}
+.meta b{display:block;font-size:12.5px;color:var(--brand);font-weight:700;margin-bottom:2px}
+@media(max-width:820px){.meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mh .n{font-size:40px}}
+.mod h4{font-size:21px;margin:22px 0 10px}
+.band{display:flex;align-items:center;gap:10px;margin:30px 0 12px;font-weight:800;font-size:15px;color:var(--head)}
+.band::before{content:"";width:22px;height:4px;border-radius:2px;background:var(--brand)}
+.band.run::before{background:var(--cyan)}.band.cod::before{background:var(--deep)}.band.opt::before{background:var(--blue)}
+.st{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px;color:#fff;margin:0 6px 6px 0}
+.st.c{background:var(--blue)}.st.f{background:var(--deep);outline:1px solid #555}.st.p{background:var(--cyan-t)}
+.code{margin:10px 0 18px;border-radius:10px;overflow:hidden;border:1px solid #263068;background:var(--codebg)}
+.code .ch{display:flex;justify-content:space-between;align-items:center;background:#171C45;color:#9FB0E0;font-size:12.5px;padding:6px 12px}
+.code .ch button{background:#22247B;color:#fff;border:0;border-radius:5px;padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer;min-height:32px}
+.code .ch button:focus-visible{outline:2px solid var(--cyan)}
+.code pre{margin:0;padding:14px 16px;font-size:13.2px;line-height:1.55;color:#E6EAF6;background:none}
+.code pre code{font-size:inherit;overflow-wrap:normal}
+.token.comment{color:#7F8FC0;font-style:italic}.token.string{color:#7FE3F0}.token.keyword{color:#9FB3FF;font-weight:600}
+.token.number{color:#FFC9E0}.token.function{color:#FFFFFF;font-weight:600}.token.builtin,.token.class-name{color:#B8F0C8}.token.operator,.token.punctuation{color:#A9B6DD}
+.token.key,.token.atrule{color:#9FB3FF}.token.boolean{color:#FFC9E0}
+.expl{font-size:15.5px}
+.expl li{margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.opts b{display:block;color:var(--head);margin-bottom:3px}
+@media(max-width:820px){.opts{grid-template-columns:minmax(0,1fr)}}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 18px}
+.kp div{border-top:3px solid var(--cyan);background:var(--soft);border-radius:0 0 8px 8px;padding:10px 12px}
+.kp b{display:block;font-size:26px;color:var(--head);line-height:1.1}
+.kp span{font-size:13.5px;color:var(--muted)}
+</style>
+
+<section class="phase" id="f01"><div class="wrap">
+<div class="pk">Fase F01</div>
+<h2>Comprensión del problema</h2>
+<p>La primera fase convierte una necesidad del negocio en un problema de clasificación con metas verificables. Es la más corta en tiempo y la que más condiciona el resultado: un error aquí no lo corrige ningún modelo posterior.</p>
+<span class="pq">Compuerta QG-01: ¿el problema está especificado con metas verificables y costos de error?</span>
+</div></section>
+
+<article class="mod" id="m00"><div class="wrap">
+<div class="mh"><div class="n">00</div><div><h3>Especificación del problema</h3><p class="q">¿Qué decisión se quiere mejorar, qué clases se distinguen, cuánto cuesta cada tipo de error y qué resultado mínimo hace útil al sistema?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Entrevistas con el negocio y el especialista, descripción de las fuentes, restricciones operativas.</div>
+<div><b>Entrega</b>Contrato del proyecto, registro de riesgos, matriz RACI, presupuesto de cómputo.</div>
+<div><b>Control</b>CP-00 y compuerta QG-01.</div>
+<div><b>Estado</b><span class="st c">CP-00 CONDITIONAL</span><span class="st c">QG-01 CONDITIONAL</span></div>
+</div>
+
+<h4>Empezar por el proceso, no por el algoritmo</h4>
+<p>La mayor parte del valor de un sistema de visión no proviene de su precisión sino de cómo se inserta en el proceso: quién recibe la respuesta, en qué momento, qué hace con ella y quién responde por un error. Por eso el módulo arranca dibujando el proceso actual (AS-IS) con un diagrama de carriles por actor, ordena las causas del problema con un diagrama de Ishikawa y diseña el proceso propuesto (TO-BE) indicando qué decide el sistema, qué decide la persona y qué ocurre cuando el sistema no está seguro.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb00_08.jpg" alt="Proceso AS-IS y TO-BE" loading="lazy"><figcaption><b>Proceso de inspección antes y después.</b> En rojo, los puntos de dolor que atiende el sistema: envío desordenado de fotografías y una cola única del especialista sin prioridad. En azul, los pasos que incorpora: captura guiada, clasificación calibrada, política por riesgo y cola priorizada.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb00_04.jpg" alt="Mapa de intervención" loading="lazy"><figcaption><b>Mapa de intervención de las causas.</b> Cruza si la IA puede actuar sobre cada causa con el tipo de evidencia necesaria. Solo las causas de la esquina inferior derecha justifican un sistema de visión; el resto exige cambios de proceso u organización.</figcaption></figure>
+</div>
+
+<h4>El sistema decide acciones, no solo clases</h4>
+<p>AgroVision AI distingue cinco condiciones de la hoja: mosaico (CMD) y estría marrón (CBSD), ambas virales; bacteriosis (CBB) y ácaro verde (CGM), no virales; y sin síntomas visibles (HEALTHY). Pero su salida no es una clase sino una de cuatro acciones operativas: <strong>SUGERIR_DIAGNOSTICO</strong>, <strong>SIN_SINTOMAS</strong>, <strong>NUEVA_FOTOGRAFIA</strong> cuando la imagen no sirve, y <strong>REVISION_ESPECIALISTA</strong> cuando el caso es dudoso o de alto riesgo. Esa distinción permite que el sistema se abstenga en lugar de equivocarse.</p>
+
+<h4>La matriz de costos y la regla de Bayes</h4>
+<p>No todos los errores cuestan lo mismo. Declarar sana una hoja con virus permite que la enfermedad se propague; derivar al especialista un caso evidente solo consume su tiempo. La matriz de costos asigna un valor a cada par de clase real y acción del sistema. Con probabilidades calibradas, la mejor acción es la que minimiza el costo esperado:</p>
+<div class="math">acción* = argmin_a  Σ_k  prob(k) × C(k, a)</div>
+<p>En el caso binario la regla se reduce a un umbral. Si declarar sana una afección viral cuesta 60 y alertar sobre una hoja sana cuesta 10, conviene alertar cuando la probabilidad viral supera 10 / (10 + 60) = 0,143, muy por debajo del 0,5 habitual.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb00_15.jpg" alt="Matriz de costos" loading="lazy"><figcaption><b>Matriz de costos de error del contrato</b>, en soles por caso. Las columnas DERIVAR y NUEVA_FOTO son acciones, no clases. El error más caro, 60, es una afección viral declarada sana.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb00_16.jpg" alt="Umbral de mínimo costo" loading="lazy"><figcaption><b>Umbral de mínimo costo.</b> Las rectas son el costo esperado de cada decisión según la probabilidad; su cruce fija el umbral: 0,143 para afecciones virales y 0,250 para no virales.</figcaption></figure>
+</div>
+
+<h4>Toda meta debe poder demostrarse</h4>
+<p>Una sensibilidad del 90 % medida con veinte imágenes no demuestra nada: su intervalo de confianza va del 70 % al 97 %. El módulo invierte la fórmula del <strong>intervalo de Wilson</strong> para calcular cuántas imágenes de test necesita cada clase para que su meta sea verificable. Un criterio se considera cumplido con evidencia cuando el límite inferior del intervalo supera la meta.</p>
+<div class="math">IC Wilson = [ p̂ + z²/2n  ±  z √( p̂(1−p̂)/n + z²/4n² ) ] / ( 1 + z²/n ),   z = 1,96</div>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb00_20.jpg" alt="Tamaño de muestra" loading="lazy"><figcaption><b>Cuántas imágenes hacen falta para demostrar una sensibilidad de 0,90</b> si el modelo alcanza 0,95: unas 140 por clase. Con menos, la meta no es verificable aunque el modelo sea bueno.</figcaption></figure>
+<div>
+<table class="stack"><thead><tr><th>Criterio</th><th>Prioridad</th><th>Meta en el test protegido</th></tr></thead><tbody>
+<tr><td>AC-03 F1 macro</td><td>Must</td><td>0,85 o más</td></tr>
+<tr><td>AC-04 Sensibilidad por clase</td><td>Must</td><td>0,90 o más</td></tr>
+<tr><td>AC-05 Virales detectadas</td><td>Must</td><td>0,95 o más</td></tr>
+<tr><td>AC-06 Especificidad sana</td><td>Should</td><td>0,80 o más</td></tr>
+<tr><td>AC-07 ECE calibrado</td><td>Must</td><td>0,05 o menos</td></tr>
+<tr><td>AC-08 Riesgo con cobertura 0,80</td><td>Should</td><td>0,05 o menos</td></tr>
+<tr><td>AC-09 AUROC del rechazo</td><td>Must</td><td>0,90 o más</td></tr>
+<tr><td>AC-10 Latencia p95 en CPU</td><td>Must</td><td>1,0 s o menos</td></tr>
+<tr><td>AC-14 Caída en test externo</td><td>Should</td><td>0,10 o menos</td></tr>
+<tr><td>AC-15 AUROC rechazo cercano</td><td>Should</td><td>0,80 o más</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<div class="band run">Ejecución en AgroVision AI</div>
+<p>El cuaderno produjo el contrato completo: proceso AS-IS y TO-BE, diagrama de causas, partes interesadas y matriz RACI, cinco clases con su jerarquía, matriz de costos, diez criterios de aceptación con su tamaño de test, presupuesto de cómputo y registro de riesgos. La compuerta quedó <strong>condicionada</strong> por tres hechos declarados en el propio contrato: los costos son supuestos pendientes de validar con Sanidad Vegetal, todavía no hay datos propios de la empresa y el despliegue industrial queda fuera del alcance.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb00_19.jpg" alt="Mapa de riesgos" loading="lazy"><figcaption><b>Mapa de riesgos inherente y residual.</b> Cada número es un riesgo del registro (RSK-NNN); la mitigación desplaza la mayoría hacia menor impacto.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb00_22.jpg" alt="Hoja de ruta" loading="lazy"><figcaption><b>Hoja de ruta por fases.</b> Dieciséis semanas de planificación; cada rombo marca una compuerta de calidad.</figcaption></figure>
+</div>
+
+<div class="band cod">Código esencial</div>
+<p class="expl">La matriz de costos se codifica como reglas por grupo de riesgo y no como una tabla fija, para que funcione con cualquier catálogo de clases. <code>expected_costs</code> pondera el costo de cada acción por la probabilidad de cada clase real, y <code>decide</code> elige la acción más barata.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">COST_ASSUMPTIONS = {                       # soles por caso, supuestos de trabajo del contrato
+    &quot;correcto&quot;: 0.0,
+    &quot;viral_como_sana&quot;: 60.0,               # el error más caro: una afección viral pasa como sana
+    &quot;no_viral_como_sana&quot;: 30.0,
+    &quot;confusion_entre_grupos&quot;: 20.0,
+    &quot;confusion_mismo_grupo&quot;: 8.0,
+    &quot;sana_como_enfermedad&quot;: 10.0,
+    &quot;derivacion_especialista&quot;: 4.0,
+    &quot;nueva_fotografia&quot;: 1.0,
+}
+
+def error_cost(true_code, action):
+    if action == &quot;DERIVAR&quot;:
+        return COST_ASSUMPTIONS[&quot;derivacion_especialista&quot;]
+    if action == &quot;NUEVA_FOTO&quot;:
+        return COST_ASSUMPTIONS[&quot;nueva_fotografia&quot;]
+    if action == true_code:
+        return COST_ASSUMPTIONS[&quot;correcto&quot;]
+    true_group, pred_group = GROUPS[true_code], GROUPS[action]
+    if pred_group == &quot;sana&quot;:
+        return COST_ASSUMPTIONS[&quot;viral_como_sana&quot; if true_group == &quot;viral&quot; else &quot;no_viral_como_sana&quot;]
+    if true_group == &quot;sana&quot;:
+        return COST_ASSUMPTIONS[&quot;sana_como_enfermedad&quot;]
+    return COST_ASSUMPTIONS[&quot;confusion_mismo_grupo&quot; if true_group == pred_group else &quot;confusion_entre_grupos&quot;]
+
+def expected_costs(probabilities):
+    probs = np.asarray(probabilities, dtype=float)
+    return pd.Series({a: float(sum(probs[k] * error_cost(y, a) for k, y in enumerate(CLASS_CODES)))
+                      for a in DECISION_ACTIONS})
+
+def decide(probabilities):
+    costs = expected_costs(probabilities)
+    action = costs.idxmin()                # la acción de menor costo esperado
+    return action, ACTION_TO_OUTPUT.get(action, &quot;SUGERIR_DIAGNOSTICO&quot;), costs</code></pre></div>
+<p class="expl">El umbral binario es la forma cerrada de la misma regla. <code>bayes_threshold</code> recibe el costo de un falso positivo y de un falso negativo y devuelve la probabilidad a partir de la cual conviene alertar.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def bayes_threshold(cost_fp, cost_fn, cost_tp=0.0, cost_tn=0.0):
+    return (cost_fp - cost_tn) / ((cost_fp - cost_tn) + (cost_fn - cost_tp))
+
+bayes_threshold(cost_fp=10, cost_fn=60)    # 0.143: alertar desde un 14 % de probabilidad viral</code></pre></div>
+<p class="expl">El tamaño de test se obtiene con una búsqueda binaria: se busca el menor <code>n</code> para el que el límite inferior de Wilson, con la sensibilidad esperada, alcanza la meta.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def wilson_interval(successes, n, confidence=0.95):
+    if n == 0:
+        return 0.0, 1.0
+    z = norm.ppf(1 - (1 - confidence) / 2)
+    p_hat = successes / n
+    denominator = 1 + z**2 / n
+    center = (p_hat + z**2 / (2 * n)) / denominator
+    half_width = z * np.sqrt(p_hat * (1 - p_hat) / n + z**2 / (4 * n**2)) / denominator
+    return max(0.0, center - half_width), min(1.0, center + half_width)
+
+def required_sample_size(expected_recall, minimum_recall, confidence=0.95, n_max=100_000):
+    low, high = 1, n_max                   # búsqueda binaria del menor n que demuestra la meta
+    while low &lt; high:
+        middle = (low + high) // 2
+        if wilson_interval(round(expected_recall * middle), middle, confidence)[0] &gt;= minimum_recall:
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+required_sample_size(0.95, 0.90)           # 140 imágenes de test por clase</code></pre></div>
+
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Formulación del problema</b>Multiclase cuando las clases son excluyentes; multietiqueta si una imagen puede presentar varias condiciones; detección o segmentación cuando importa la ubicación o el tamaño de la lesión.</div>
+<div><b>Métrica principal</b>F1 macro con clases desbalanceadas; costo esperado cuando el negocio validó la matriz; sensibilidad mínima por clase si hay una clase cuya omisión es inaceptable.</div>
+<div><b>Meta inverificable</b>Conseguir más datos de test si la clase es crítica, agrupar clases si el especialista acepta decidir por grupo, o declarar la meta no concluyente desde el inicio.</div>
+<div><b>Costos sin validar</b>Marcarlos como supuestos de trabajo y registrar su validación como riesgo abierto. La matriz la valida el negocio con el especialista, nunca el equipo técnico solo.</div>
+<div><b>Lo que queda fuera</b>Decidir desde el inicio qué hacer con lo que no está en el catálogo: rechazo explícito si las condiciones ajenas son conocidas, clase "otros" si son frecuentes y homogéneas.</div>
+<div><b>Trazabilidad desde el día uno</b>Cada objetivo técnico se vincula a un objetivo de negocio y a un requisito. Una matriz de trazabilidad evita métricas brillantes que no mejoran la operación.</div>
+</div>
+</div></article>
+
+<section class="phase" id="f02"><div class="wrap">
+<div class="pk">Fase F02</div>
+<h2>Inteligencia de datos</h2>
+<p>La segunda fase responde a una pregunta engañosamente simple: qué datos se tienen realmente. Avanza de lo físico a lo semántico en cuatro módulos: qué archivos existen, qué calidad tienen, qué estructura revelan ante un modelo preentrenado y cuánto se puede confiar en sus etiquetas. Es la fase que más tiempo ahorra después.</p>
+<span class="pq">Compuerta QG-02: ¿los datos tienen calidad suficiente y el test protegido está sellado?</span>
+</div></section>
+
+<article class="mod" id="m01"><div class="wrap">
+<div class="mh"><div class="n">01</div><div><h3>Ingesta de datos</h3><p class="q">¿Qué archivos existen en cada fuente, cuáles son imágenes válidas dentro del alcance y cómo se identifican de forma inequívoca?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Contrato con las rutas, reglas de alcance y roles de cada fuente.</div>
+<div><b>Entrega</b>Manifiesto maestro con huellas, inventario por fuente, informe de integridad y duplicados exactos.</div>
+<div><b>Control</b>CP-01.</div>
+<div><b>Estado</b><span class="st c">CP-01 CONDITIONAL</span></div>
+</div>
+<h4>Una sola puerta de acceso a los datos</h4>
+<p>El manifiesto maestro es una tabla con una fila por archivo: fuente, ruta relativa, etiqueta original, etiqueta normalizada al código del contrato, dimensiones, formato, rol (desarrollo, test externo, rechazo) y huella SHA-256 del contenido. Todo archivo excluido recibe un motivo explícito, para que nada quede fuera sin explicación. La decodificación es completa: abrir la cabecera no basta para detectar una imagen truncada.</p>
+<p>Las cuatro fuentes tienen roles distintos. <strong>Cassava Leaf Disease</strong> es la fuente principal de desarrollo y test protegido. <strong>CCMT</strong>, de Ghana, aporta el test externo en las clases compartidas y el rechazo cercano con enfermedades fuera del catálogo. <strong>PlantVillage</strong> y <strong>PlantDoc</strong>, con hojas de otros cultivos, alimentan los conjuntos de rechazo.</p>
+<div class="call"><b>Duplicados exactos</b><p>La huella SHA-256 detecta archivos idénticos con distinto nombre, dentro de una fuente y entre fuentes. Si las copias tienen etiquetas distintas, el conflicto se envía a revisión en lugar de resolverse automáticamente.</p></div>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>4 072</b><span>imágenes en alcance</span></div><div><b>1 070</b><span>de la fuente principal</span></div><div><b>9</b><span>inutilizables</span></div><div><b>4</b><span>fuentes con rol único</span></div></div>
+<p>De PlantVillage quedaron 1 570 de 5 845 archivos porque las reglas del contrato excluyen las versiones segmentadas y en escala de grises. El checkpoint quedó condicionado porque ninguna clase alcanza el mínimo de desarrollo derivado en el contrato. La lectura de imágenes desde la nube resultó costosa: unos 0,8 segundos por imagen, lo que llevó este módulo a 13 minutos.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb01_01.jpg" alt="Inventario por fuente" loading="lazy"><figcaption><b>Inventario físico por fuente.</b> En azul, lo que entra en alcance; en grises, lo excluido con su regla.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb01_06.jpg" alt="Conciliación" loading="lazy"><figcaption><b>Conciliación con la documentación publicada</b> por cada fuente: cuánto de lo documentado se encontró en disco para el alcance de esta ejecución.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">Las reglas de alcance se evalúan en orden y la función devuelve el primer motivo de exclusión que aplica. Una cadena vacía significa que el archivo entra. Las palabras clave de exclusión vienen del contrato, no del código.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def exclusion_reason(rel_parts, cfg, scope_root, root, path):
+    name, folders = rel_parts[-1], rel_parts[:-1]
+    if name in GLOBAL_EXCLUDE[&quot;files&quot;] or name.startswith(&quot;._&quot;):
+        return &quot;archivo de sistema&quot;
+    if name.startswith(&quot;.&quot;):
+        return &quot;archivo oculto&quot;
+    if Path(name).suffix.lower() not in IMAGE_EXTENSIONS:
+        return &quot;no es imagen&quot;
+    for keyword in cfg.get(&quot;exclude_keywords&quot;, []):          # reglas del contrato: segmented, grayscale...
+        if any(keyword.lower() in f.lower() for f in folders):
+            return f&quot;excluido por regla: {keyword}&quot;
+    if cfg.get(&quot;scope_keyword&quot;) and scope_root not in path.parents:
+        return f&quot;fuera del alcance: {cfg[&#x27;scope_keyword&#x27;]}&quot;
+    return &quot;&quot;                                                # cadena vacía: el archivo entra</code></pre></div>
+<p class="expl"><code>process_file</code> lee los bytes una sola vez, calcula la huella y decodifica la imagen completa con <code>img.load()</code>. Cada tipo de falla queda clasificado para el informe de integridad.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def process_file(path, depth=&quot;full&quot;):
+    out = {&quot;sha256&quot;: None, &quot;width&quot;: np.nan, &quot;height&quot;: np.nan, &quot;decode_ok&quot;: False, &quot;error_type&quot;: &quot;&quot;}
+    data = path.read_bytes()
+    out[&quot;sha256&quot;] = hashlib.sha256(data).hexdigest()       # huella del contenido exacto
+    try:
+        with Image.open(BytesIO(data)) as img:
+            out.update(width=img.width, height=img.height, mode=img.mode, format=img.format)
+            img.load()                                       # decodificación completa, no solo la cabecera
+        out[&quot;decode_ok&quot;] = True
+    except UnidentifiedImageError:
+        out[&quot;error_type&quot;] = &quot;formato no reconocido&quot;
+    except (OSError, SyntaxError, ValueError):
+        out[&quot;error_type&quot;] = &quot;imagen truncada o corrupta&quot;
+    return out</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Copia local antes de todo</b>Con más de unos miles de imágenes, leer desde un disco en la nube puede ser cien veces más lento. Se copia a disco local al inicio de la sesión y se trabaja ahí.</div>
+<div><b>Procesamiento en paralelo</b>La lectura y decodificación se reparten entre hilos o procesos; la huella se calcula sobre los mismos bytes leídos para no leer dos veces.</div>
+<div><b>Herramientas de versionado</b>DVC, LakeFS o un registro propio de huellas cumplen el mismo papel: demostrar más tarde con qué datos exactos se entrenó.</div>
+<div><b>Licencias</b>Cada fuente se registra con su licencia y uso permitido. Una fuente con licencia no comercial bloquea el despliegue aunque el modelo sea excelente.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m02"><div class="wrap">
+<div class="mh"><div class="n">02</div><div><h3>Inteligencia de datos</h3><p class="q">¿Los datos tienen la calidad, la diversidad y la independencia que exige una evaluación honesta?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Manifiesto maestro.</div>
+<div><b>Entrega</b>Grupos de casi duplicados, banderas de calidad, informe de balance, auditorías de atajos y de dominio.</div>
+<div><b>Control</b>CP-02.</div>
+<div><b>Estado</b><span class="st c">CP-02 CONDITIONAL</span></div>
+</div>
+<h4>Casi duplicados: la fuga más frecuente</h4>
+<p>Dos fotografías de la misma hoja tomadas con un segundo de diferencia son, para el modelo, la misma imagen. Si una queda en entrenamiento y la otra en test, el test mide memoria y no generalización. La detección se hace en dos etapas. Una <strong>huella perceptual</strong> de 64 bits, basada en las frecuencias bajas de la transformada del coseno, propone pares candidatos con una distancia de Hamming pequeña. Una <strong>huella de detalle</strong>, calibrada con pares negativos difíciles, confirma cuáles son realmente la misma escena. Los confirmados forman grupos que viajarán siempre juntos.</p>
+<h4>Calidad, balance y desplazamiento de dominio</h4>
+<p>Para cada imagen se calculan brillo, contraste, nitidez (varianza del laplaciano), saturación, fracción de vegetación y recorte en negros y blancos. Las banderas de calidad no eliminan imágenes: se revisan y se decide. La distribución de estas propiedades por fuente es el primer indicio de que cada fuente tiene su propio "estilo" de captura, y se cuantifica con la diferencia estandarizada de medias y la prueba de Kolmogorov-Smirnov.</p>
+<h4>Atajos: cuando el modelo aprende la pista equivocada</h4>
+<p>Un atajo es un rasgo que predice la clase sin tener relación con ella: el fondo, la cámara, la resolución, la fuente. Para detectarlo se entrena un clasificador sencillo solo con rasgos que no deberían contener la enfermedad. Si supera claramente al azar, existe un atajo. El contrato fija el umbral: un 20 % de exactitud balanceada por encima del azar.</p>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>119</b><span>imágenes con banderas (3,1 %)</span></div><div><b>0</b><span>casi duplicados confirmados</span></div><div><b>11,6</b><span>razón de desbalance</span></div><div><b>100 %</b><span>fuentes de yuca distinguibles</span></div></div>
+<p>El detector de casi duplicados, con una sensibilidad del 99,6 % frente a copias fotométricas, no encontró pares. CMD reúne el 62,8 % de la fuente principal y CBB apenas el 5,4 %. La clase no se predice desde rasgos de adquisición (18,9 %, bajo el umbral), pero las dos fuentes de yuca se distinguen al 100 % con rasgos de bajo nivel: el modelo aprenderá condiciones de captura propias de la fuente principal, y el test externo lo pondrá en evidencia.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb02_06.jpg" alt="Balance de clases" loading="lazy"><figcaption><b>Balance de clases y prevalencias entre dominios.</b> Las prevalencias cambian mucho entre la fuente principal y el test externo.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb02_08.jpg" alt="Auditoría de atajos" loading="lazy"><figcaption><b>Auditoría de atajos.</b> En rojo, la tarea que requiere atención: la fuente del cultivo principal se predice al 100 % desde rasgos de bajo nivel.</figcaption></figure>
+</div>
+<figure class="fig nb"><img src="img/nb02_01.jpg" alt="Propiedades por fuente" loading="lazy"><figcaption><b>Distribución de las propiedades de apariencia por fuente.</b> Cada fuente tiene su propio rango de brillo, nitidez y vegetación visible.</figcaption></figure>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb02_09.jpg" alt="Muestra por clase" loading="lazy"><figcaption><b>Muestra aleatoria por clase</b> de la fuente principal. Las diferencias son sutiles y las fotografías incluyen mucho fondo y varias hojas.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb02_10.jpg" alt="Muestra por fuente" loading="lazy"><figcaption><b>Muestra aleatoria por fuente.</b> Fondo, encuadre e iluminación difieren a simple vista y anticipan el desplazamiento de dominio.</figcaption></figure>
+</div>
+<figure class="fig nb w70"><img src="img/nb02_05.jpg" alt="Banderas de calidad" loading="lazy"><figcaption><b>Casos más severos de cada bandera de calidad</b>, preparados para revisión humana: subexposición, sobreexposición, desenfoque, bajo contraste y poca vegetación visible.</figcaption></figure>
+<div class="band cod">Código esencial</div>
+<p class="expl">Ambas huellas se calculan sobre la imagen en escala de grises reducida. La perceptual conserva las 8 × 8 frecuencias más bajas de la DCT y las binariza contra su mediana; la de detalle toma una banda intermedia de frecuencias de una imagen de 64 × 64, más sensible a la textura fina. La búsqueda de pares compara huellas con XOR y cuenta bits distintos.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def perceptual_hash(img):                 # etapa 1: 64 bits, rápida, propone candidatos
+    gray = np.asarray(img.convert(&quot;L&quot;).resize((32, 32), Image.Resampling.LANCZOS), dtype=np.float64)
+    low = (DCT_MATRIX @ gray @ DCT_MATRIX.T)[:8, :8].ravel()          # frecuencias bajas de la DCT
+    bits = low &gt; np.median(low[1:])
+    return int(np.packbits(bits).view(&quot;&gt;u8&quot;)[0])
+
+def detail_hash(img):                     # etapa 2: banda de detalle, confirma o descarta
+    gray = np.asarray(img.convert(&quot;L&quot;).resize((64, 64), Image.Resampling.LANCZOS), dtype=np.float64)
+    lo, hi = DETAIL_BAND
+    band = (DCT64 @ gray @ DCT64.T)[lo:hi, lo:hi].ravel()
+    return np.packbits(band &gt; np.median(band)).tobytes().hex()
+
+# dos imágenes son candidatas si la distancia de Hamming entre sus huellas es pequeña
+distances = popcount(block[:, None] ^ Hb[None, offset:])
+ii, jj = np.nonzero(distances &lt;= max_distance)</code></pre></div>
+<p class="expl">Las propiedades de apariencia son estadísticas baratas que no requieren ningún modelo y sirven a la vez para las banderas de calidad, el análisis de dominio y la auditoría de atajos.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def image_features(img):
+    arr = np.asarray(img, dtype=np.float32)
+    R, G, B = arr[..., 0], arr[..., 1], arr[..., 2]
+    gray = 0.299 * R + 0.587 * G + 0.114 * B
+    lap = 4 * gray[1:-1, 1:-1] - gray[:-2, 1:-1] - gray[2:, 1:-1] - gray[1:-1, :-2] - gray[1:-1, 2:]
+    exg = (2 * G - R - B) / (R + G + B + 1e-6)              # índice de verdor
+    return {
+        &quot;brightness&quot;: float(gray.mean()),
+        &quot;contrast&quot;: float(gray.std()),
+        &quot;sharpness&quot;: float(lap.var()),                       # varianza del laplaciano: baja = desenfoque
+        &quot;vegetation_fraction&quot;: float((exg &gt; VEGETATION_EXG_THRESHOLD).mean()),
+        &quot;clip_dark&quot;: float((gray &lt;= 10).mean()),
+        &quot;clip_bright&quot;: float((gray &gt;= 245).mean()),
+    }</code></pre></div>
+<p class="expl">La auditoría de atajos usa validación cruzada agrupada por casi duplicados para que el clasificador no acierte por reconocer la misma escena. Se compara la exactitud balanceada con el azar.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def audit(frame, target, features, task):
+    X, y, groups = frame[features].values, frame[target].values, frame[&quot;near_dup_group&quot;].values
+    model = HistGradientBoostingClassifier(max_iter=150, class_weight=&quot;balanced&quot;, random_state=SEED)
+    predicted = cross_val_predict(model, X, y, groups=groups,
+                                  cv=StratifiedGroupKFold(5, shuffle=True, random_state=SEED))
+    score, chance = balanced_accuracy_score(y, predicted), 1 / frame[target].nunique()
+    shortcut_rows.append({&quot;task&quot;: task, &quot;balanced_accuracy&quot;: score, &quot;chance&quot;: chance})
+
+audit(primary, &quot;label_code&quot;, ACQUISITION, &quot;Clase desde rasgos de adquisición&quot;)   # no debería poder
+audit(primary, &quot;label_code&quot;, APPEARANCE, &quot;Clase desde rasgos de apariencia&quot;)
+audit(cassava_sources, &quot;source&quot;, ACQUISITION + APPEARANCE, &quot;Fuente desde todos los rasgos&quot;)</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Casi duplicados</b>Agrupar por defecto y conservar todas las imágenes; eliminar solo cuando inflan artificialmente una clase. Alternativas al pHash: dHash, wHash o similitud de representaciones profundas.</div>
+<div><b>Imágenes de baja calidad</b>Conservarlas si en producción también llegarán así; excluirlas solo si son ilegibles para el especialista. Nunca se eliminan en silencio.</div>
+<div><b>Atajo detectado</b>Recortar o normalizar si está en el borde, el formato o el tamaño; equilibrar por fuente si clase y fuente están confundidas; declararlo como riesgo si no puede eliminarse.</div>
+<div><b>Mirar los datos</b>Ningún análisis automático sustituye a una galería aleatoria por clase y por fuente revisada por una persona con criterio del dominio.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m03"><div class="wrap">
+<div class="mh"><div class="n">03</div><div><h3>Inteligencia semántica</h3><p class="q">¿Cómo ve los datos un modelo preentrenado, qué clases se confunden, qué imágenes parecen mal etiquetadas y cómo se sella un test representativo?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Manifiesto con grupos y banderas de calidad.</div>
+<div><b>Entrega</b>Representaciones en caché, mapa del espacio, sonda exploratoria, candidatas a error de etiqueta, test protegido sellado.</div>
+<div><b>Control</b>CP-03.</div>
+<div><b>Estado</b><span class="st c">CP-03 CONDITIONAL</span></div>
+</div>
+<h4>Representaciones: ver los datos como los ve un modelo</h4>
+<p>Un modelo fundacional como DINOv2, preentrenado de forma autosupervisada sobre millones de imágenes, convierte cada fotografía en un vector de algunos cientos de dimensiones donde imágenes parecidas quedan cerca. Normalizados a longitud uno, el producto escalar entre dos vectores es su similitud coseno. Sobre ese espacio se pueden hacer, sin entrenar ninguna red, cinco análisis decisivos: proyectarlo en dos dimensiones con UMAP para ver si las clases forman regiones, medir con una sonda lineal qué tan separables son, buscar vecinos para detectar etiquetas sospechosas, medir la distancia entre fuentes y anticipar el rechazo.</p>
+<h4>El test se sella antes de modelar</h4>
+<p>Cada vez que alguien mira el test y toma una decisión, el test deja de ser independiente. Por eso se sella aquí, antes de cualquier modelo: se eligen grupos completos, estratificados por clase, con el tamaño derivado en el módulo 00. Se registra la huella del conjunto y cada lectura posterior queda en una bitácora. Solo la evaluación final puede abrirlo. Su representatividad se verifica entrenando un clasificador que intente distinguir test de desarrollo: un AUC cercano a 0,5 indica que son intercambiables.</p>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>65,2 %</b><span>exactitud balanceada de la sonda</span></div><div><b>77</b><span>candidatas a error de etiqueta</span></div><div><b>258</b><span>imágenes en el test sellado</span></div><div><b>0,462</b><span>AUC test frente a desarrollo</span></div></div>
+<p>Se eligió DINOv2 ViT-S/14 por medición. Las confusiones principales fueron CGM con CMD (17,8 %), CBB con CBSD (17,2 %) y CBSD con HEALTHY (16,8 %). La fuente de Ghana se distingue de la principal en el 98,1 % de los casos dentro del espacio semántico, lo que confirma el hallazgo del módulo 02. Solo CMD alcanza las 140 imágenes de test que exige el contrato para verificar la sensibilidad por clase.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb03_02.jpg" alt="Mapa UMAP" loading="lazy"><figcaption><b>Mapa UMAP del espacio de representación.</b> A la izquierda la fuente principal por clase; a la derecha todas las fuentes, que forman islas separadas.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb03_04.jpg" alt="Estructura de clases" loading="lazy"><figcaption><b>Matriz de confusión de la sonda y similitud entre centroides.</b> Las clases están muy próximas entre sí: similitudes de 0,86 a 0,97.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb03_06.jpg" alt="Desplazamiento de dominio" loading="lazy"><figcaption><b>Desplazamiento de dominio.</b> Separabilidad del 98,1 % y distancia de Fréchet entre fuentes muy superior al ruido de muestreo.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb03_07.jpg" alt="Vista previa del rechazo" loading="lazy"><figcaption><b>Vista previa del rechazo.</b> La distancia al vecino de la fuente principal ya separa los otros dominios antes de entrenar ningún modelo.</figcaption></figure>
+</div>
+<figure class="fig nb w70"><img src="img/nb03_08.jpg" alt="Test protegido" loading="lazy"><figcaption><b>Composición del test protegido:</b> estratificado, agrupado y repartido por todo el espacio del desarrollo.</figcaption></figure>
+<div class="call warn"><b>Un error de proceso detectado once módulos después</b><p>Una celda de configuración copiada del módulo 00 redefinió en este cuaderno el identificador y la carpeta de resultados. Los artefactos se escribieron en la carpeta del 00 y las reservas del test quedaron a nombre de ese módulo. Lo detectaron los controles automáticos de los módulos 14 y 15. La prevención es sencilla: cada cuaderno deriva su identificador del nombre de su archivo y verifica al inicio que coinciden.</p></div>
+<div class="band cod">Código esencial</div>
+<p class="expl">El extractor crea el modelo sin cabeza de clasificación (<code>num_classes=0</code>), de modo que su salida es directamente el vector de representación. Se normalizan las imágenes con la media y desviación propias del preentrenamiento y los vectores a longitud uno.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">class Embedder:
+    def __init__(self, spec):
+        import timm
+        model = timm.create_model(spec[&quot;name&quot;], pretrained=True, num_classes=0)   # sin cabeza: devuelve el vector
+        cfg = model.pretrained_cfg
+        self.mean, self.std = np.array(cfg[&quot;mean&quot;], np.float32), np.array(cfg[&quot;std&quot;], np.float32)
+        self.model = model.eval().to(DEVICE)
+
+    def embed_arrays(self, arrays):
+        x = torch.from_numpy(((np.stack(arrays) / 255.0 - self.mean) / self.std).transpose(0, 3, 1, 2))
+        with torch.inference_mode():
+            feats = self.model(x.float().to(DEVICE)).cpu().numpy()
+        return feats / np.linalg.norm(feats, axis=1, keepdims=True)    # normalizados: producto = coseno</code></pre></div>
+<p class="expl">El sellado recorre grupos completos, primero los más grandes, y acepta cada grupo solo si acerca el conteo por clase al objetivo. Al final se calcula una huella del conjunto de identificadores: cualquier cambio posterior en el test sería detectable.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def assign(rng):
+    &quot;&quot;&quot;Elige grupos completos para el test hasta acercarse al objetivo por clase.&quot;&quot;&quot;
+    in_test = forced_test.copy()
+    current = counts[in_test].sum(axis=0)
+    free = np.flatnonzero(~forced_test &amp; ~forced_dev)
+    order = free[rng.permutation(len(free))]
+    order = order[np.argsort(-counts[order].sum(axis=1), kind=&quot;stable&quot;)]      # grupos grandes primero
+    for g in order:
+        proposal = current + counts[g]
+        if np.abs(proposal - targets).sum() &lt; np.abs(current - targets).sum():
+            in_test[g], current = True, proposal
+    return in_test, current
+
+# al terminar: huella del test sellado y registro en la bitácora de accesos
+commitment = hashlib.sha256(&quot;\n&quot;.join(sorted(test_uids)).encode()).hexdigest()</code></pre></div>
+<p class="expl">La distancia de Fréchet compara medias y covarianzas de dos nubes de vectores; el AUROC por rangos mide cuánto separa un puntaje dos poblaciones. Ambos se reutilizan en los módulos de rechazo y evaluación.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def frechet(a, b):                      # distancia entre dos nubes de representaciones
+    mu_a, mu_b = a.mean(axis=0), b.mean(axis=0)
+    cov_a, cov_b = np.cov(a, rowvar=False), np.cov(b, rowvar=False)
+    eig = np.linalg.eigvals(cov_a @ cov_b)
+    return float(np.sum((mu_a - mu_b) ** 2) + np.trace(cov_a) + np.trace(cov_b)
+                 - 2 * np.sum(np.sqrt(np.clip(eig.real, 0, None))))
+
+def auroc(negative, positive):            # AUROC por rangos (estadístico de Mann-Whitney)
+    values = np.concatenate([negative, positive])
+    ranks = pd.Series(values).rank().values
+    n_neg, n_pos = len(negative), len(positive)
+    return float((ranks[n_neg:].sum() - n_pos * (n_pos + 1) / 2) / (n_neg * n_pos))</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Extractor</b>DINOv2 da excelentes representaciones congeladas; CLIP o SigLIP permiten además clasificación sin ejemplos; una CNN como ConvNeXt es más rápida en CPU. Se elige por medición, no por popularidad.</div>
+<div><b>Proyección</b>UMAP conserva mejor la estructura global que t-SNE. Ninguna proyección demuestra nada: orienta. Las cifras salen de la sonda y de las distancias.</div>
+<div><b>Búsqueda de vecinos</b>FAISS acelera la búsqueda exacta o aproximada con millones de vectores; con unos miles basta un producto matricial por bloques.</div>
+<div><b>Duplicados semánticos</b>Si el umbral calibrado resulta trivial (cercano a 1,0), el detector se desactiva y la decisión se registra, en lugar de usar un umbral arbitrario.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m04"><div class="wrap">
+<div class="mh"><div class="n">04</div><div><h3>Inteligencia de etiquetas</h3><p class="q">¿Cuánto ruido tienen las etiquetas, dónde está y qué revisión humana es necesaria y posible con el presupuesto?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Representaciones, candidatas del módulo 03, horas disponibles del especialista.</div>
+<div><b>Entrega</b>Matriz de ruido, plan de revisión priorizado, galería para revisores, techo medible, pesos de muestra.</div>
+<div><b>Control</b>CP-04 y compuerta QG-02.</div>
+<div><b>Estado</b><span class="st c">CP-04 CONDITIONAL</span><span class="st c">QG-02 CONDITIONAL</span></div>
+</div>
+<h4>Aprendizaje confiable</h4>
+<p>El <strong>aprendizaje confiable</strong> (Northcutt y colaboradores, 2021) estima qué fracción de cada etiqueta es errónea a partir de las probabilidades fuera de pliegue de un modelo auditor. Para cada clase calcula un umbral, la confianza media del modelo en las imágenes que llevan esa etiqueta. Una imagen se asigna a la clase que supera su umbral con mayor probabilidad, y el cruce entre etiqueta asignada y clase estimada forma la <strong>matriz conjunta</strong>: fuera de la diagonal está el ruido. La estimación vale lo que vale el auditor: con un auditor débil es un límite superior.</p>
+<h4>El techo medible</h4>
+<p>Si el test tiene un 10 % de etiquetas erróneas, ni un modelo perfecto superará el 90 % medido. Comparar ese techo con cada meta antes de entrenar evita perseguir un objetivo imposible. La respuesta correcta a un techo bajo es la revisión del especialista, no un modelo mejor.</p>
+<figure class="fig w70"><img src="fig/t_ruido.svg" alt="Árbol de decisión del ruido" loading="lazy"><figcaption><b>Árbol de decisión para el tratamiento del ruido de etiquetas.</b> Nunca se corrige una etiqueta de forma automática.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>21,5 %</b><span>ruido estimado, límite superior</span></div><div><b>50,6 %</b><span>exactitud del auditor</span></div><div><b>306</b><span>ítems en el plan de revisión de 8 h</span></div><div><b>47</b><span>imágenes con peso cero</span></div></div>
+<p>Se identificaron 117 candidatas en desarrollo y 44 en el test. El plan de revisión ordena primero el test, después las candidatas de mayor costo, las banderas de calidad y una auditoría aleatoria con doble revisión para medir el acuerdo entre revisores. Al no registrarse todavía decisiones del especialista, las 47 candidatas más dudosas del desarrollo recibieron peso cero en entrenamiento.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb04_01.jpg" alt="Matriz de ruido" loading="lazy"><figcaption><b>Matriz conjunta y tasa de ruido por etiqueta</b> con su intervalo bootstrap. Todas las clases superan la tolerancia del 8 %.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb04_05.jpg" alt="Techo medible" loading="lazy"><figcaption><b>Techo medible por clase.</b> Con el ruido estimado en el test, ni un modelo perfecto alcanzaría la meta de sensibilidad en ninguna clase.</figcaption></figure>
+</div>
+<figure class="fig nb w70"><img src="img/nb04_03.jpg" alt="Plan de revisión" loading="lazy"><figcaption><b>Planilla de revisión por nivel</b> dentro del presupuesto de ocho horas: test protegido, desarrollo por costo, calidad y auditoría aleatoria.</figcaption></figure>
+<div class="band cod">Código esencial</div>
+<p class="expl">La función implementa el núcleo del aprendizaje confiable en una docena de líneas: umbrales por clase, matriz conjunta, calibración de la matriz al número real de imágenes por etiqueta y selección de las imágenes con mayor margen hacia otra clase. Devuelve el ruido estimado por etiqueta y la máscara de candidatas.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def confident_learning(labels, probs, thresholds=None):
+    counts = np.bincount(labels, minlength=K)
+    if thresholds is None:                 # umbral por clase: confianza media en su propia etiqueta
+        thresholds = np.array([probs[labels == j, j].mean() for j in range(K)])
+    above = probs &gt;= thresholds
+    has_confident = above.any(axis=1)
+    confident_true = np.where(above, probs, -1).argmax(axis=1)
+    joint = np.zeros((K, K))               # matriz conjunta: etiqueta asignada frente a clase real estimada
+    np.add.at(joint, (labels[has_confident], confident_true[has_confident]), 1)
+    calibrated = joint / np.clip(joint.sum(axis=1, keepdims=True), 1, None) * counts[:, None]
+    noise_given = 1 - np.diag(calibrated) / np.clip(counts, 1, None)      # ruido estimado por etiqueta
+    issues = np.zeros(len(labels), bool)
+    for i in range(K):                     # se marcan las n_ij imágenes con mayor margen hacia otra clase
+        idx_i = np.flatnonzero(labels == i)
+        for j in range(K):
+            n_ij = int(round(calibrated[i, j])) if i != j else 0
+            if n_ij:
+                margin = probs[idx_i, j] - probs[idx_i, i]
+                chosen = idx_i[np.argsort(-margin)[:n_ij]]
+                issues[chosen[probs[chosen, j] &gt; probs[chosen, i]]] = True
+    return thresholds, calibrated, noise_given, issues</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Bibliotecas</b>Cleanlab implementa el aprendizaje confiable completo; la versión propia tiene la ventaja de integrarse con los grupos y la matriz de costos del proyecto.</div>
+<div><b>Priorizar por costo</b>Revisar primero las candidatas cuyo error sería más caro, no las de mayor probabilidad de error. Una hora de especialista vale más en el test que en el desarrollo.</div>
+<div><b>Medir el acuerdo</b>Una doble revisión de una submuestra con kappa de Cohen dice cuánto ruido es inevitable, porque incluso dos expertos discrepan.</div>
+<div><b>Ruido en entrenamiento</b>Pesos reducidos, pérdidas robustas o suavizado de etiquetas. Se prueban como variantes en el módulo 10, nunca como corrección automática.</div>
+</div>
+</div></article>
+
+<section class="phase" id="f03"><div class="wrap">
+<div class="pk">Fase F03</div>
+<h2>Ingeniería de datos y diseño experimental</h2>
+<p>Con los datos entendidos, la tercera fase construye la infraestructura experimental: particiones sin fugas y una canalización que alimenta al modelo de forma correcta, determinista y suficientemente rápida. Todo lo que se mida después depende de que estas dos piezas sean correctas.</p>
+<span class="pq">Compuerta QG-03: ¿las particiones están libres de fuga y la canalización es reproducible?</span>
+</div></section>
+
+<article class="mod" id="m05"><div class="wrap">
+<div class="mh"><div class="n">05</div><div><h3>Preparación de datos</h3><p class="q">¿Cómo se reparte el desarrollo entre entrenamiento, validación y calibración sin fugas y con soporte suficiente por clase?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Manifiesto con grupos, test sellado, decisiones de etiqueta.</div>
+<div><b>Entrega</b>Particiones con huella, conjuntos de rechazo, caché preprocesada, política de aumentación.</div>
+<div><b>Control</b>CP-05.</div>
+<div><b>Estado</b><span class="st c">CP-05 CONDITIONAL</span></div>
+</div>
+<h4>Cada partición tiene una sola función</h4>
+<table class="stack"><thead><tr><th>Partición</th><th>Función</th><th>La usan</th></tr></thead><tbody>
+<tr><td>Entrenamiento</td><td>Ajustar los pesos del modelo.</td><td>Módulos 07 a 11</td></tr>
+<tr><td>Validación</td><td>Comparar alternativas y elegir hiperparámetros.</td><td>Módulos 07 a 11</td></tr>
+<tr><td>Calibración</td><td>Ajustar calibración, umbrales de abstención y política.</td><td>Módulo 12</td></tr>
+<tr><td>Test protegido</td><td>Medir una sola vez el sistema final.</td><td>Módulo 14</td></tr>
+<tr><td>Test externo</td><td>Medir la generalización a otra fuente del mismo dominio.</td><td>Módulo 14</td></tr>
+<tr><td>Rechazo (ajuste, validación, prueba, cercano)</td><td>Elegir, fijar y medir el rechazo de lo ajeno.</td><td>Módulos 12 y 14</td></tr>
+</tbody></table>
+<div class="g2">
+<div>
+<p>La partición es <strong>agrupada</strong>, porque todas las imágenes de un mismo grupo de casi duplicados quedan juntas, y <strong>estratificada</strong>, porque la proporción de cada clase se conserva. Cumplir ambas a la vez es un problema de asignación: se reparten grupos enteros intentando acercarse a un objetivo por clase. Una vez construidas, se comprueba que ningún grupo ni huella aparece en dos particiones y que un clasificador no logra distinguir validación de calibración.</p>
+<p>La <strong>aumentación</strong> genera variaciones plausibles de cada imagen de entrenamiento: recortes, giros, volteos, cambios moderados de brillo, contraste y saturación. Se previsualiza sobre imágenes reales para confirmar que no destruye el síntoma que define la clase.</p>
+</div>
+<figure class="fig"><img src="fig/d_particion.svg" alt="Esquema de particiones" loading="lazy"><figcaption><b>Esquema de particiones.</b> La fuente principal se reparte entre cuatro usos; cada fuente adicional tiene un único rol. Abajo, la validación cruzada agrupada.</figcaption></figure>
+</div>
+<figure class="fig w70"><img src="fig/t_protocolo.svg" alt="Árbol del protocolo" loading="lazy"><figcaption><b>Árbol de decisión para el protocolo de evaluación</b> según el tamaño de test por clase y la existencia de otra fuente del mismo dominio.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>490</b><span>entrenamiento</span></div><div><b>161</b><span>validación</span></div><div><b>161</b><span>calibración</span></div><div><b>302</b><span>test externo</span></div><div><b>1 046</b><span>rechazo de prueba</span></div></div>
+<p>Los conjuntos de rechazo quedaron en 785 imágenes de ajuste, 785 de validación, 1 046 de prueba y 75 de rechazo cercano. La clase CBB tiene 25 imágenes de entrenamiento, por debajo del mínimo que deriva el contrato, y el checkpoint lo registra como condición.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb05_01.jpg" alt="Particiones" loading="lazy"><figcaption><b>Partición agrupada y estratificada</b> por clase, y posición de validación y calibración frente a sus mínimos.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb05_02.jpg" alt="Aumentación" loading="lazy"><figcaption><b>Vista previa de la aumentación</b> sobre imágenes reales de entrenamiento: el síntoma se conserva en todas las variantes.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">La asignación agrupada y estratificada es una heurística voraz con reinicios: en cada reinicio se recorren los grupos en orden aleatorio, empezando por los grandes, y se acepta un grupo si acerca el conteo al objetivo. Quedarse corto en una clase se penaliza diez veces más que pasarse.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def quota_assign(group_counts, available, targets, restarts, rng):
+    &quot;&quot;&quot;Asignación agrupada y estratificada: varios reinicios aleatorios, se conserva el mejor.&quot;&quot;&quot;
+    best = (np.inf, None)
+    free = np.flatnonzero(available)
+    for _ in range(restarts):
+        order = free[rng.permutation(len(free))]
+        order = order[np.argsort(-group_counts[order].sum(axis=1), kind=&quot;stable&quot;)]
+        chosen, current = np.zeros(len(group_counts), bool), np.zeros(group_counts.shape[1])
+        for g in order:
+            proposal = current + group_counts[g]
+            if np.abs(proposal - targets).sum() &lt; np.abs(current - targets).sum():
+                chosen[g], current = True, proposal
+        deficit = np.maximum(targets - current, 0).sum()          # quedarse corto pesa diez veces más
+        score = (np.abs(current - targets).sum() + 10 * deficit) / max(targets.sum(), 1)
+        if score &lt; best[0]:
+            best = (score, chosen)
+    return best[1]</code></pre></div>
+<p class="expl">La prueba de dos muestras entrena un clasificador para distinguir dos particiones con la misma mezcla de clases. Un AUC cercano a 0,5 demuestra que son intercambiables.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def two_sample_auc(part_a, part_b):
+    &quot;&quot;&quot;Si un clasificador distingue dos particiones, no vienen de la misma distribución.&quot;&quot;&quot;
+    frame = pd.concat([a_matched.assign(y=0), b.assign(y=1)])          # misma mezcla de clases
+    proba = cross_val_predict(LogisticRegression(C=0.1, max_iter=3000, class_weight=&quot;balanced&quot;),
+                              E_all[frame[&quot;emb_row&quot;].values], frame[&quot;y&quot;].values,
+                              cv=StratifiedKFold(5, shuffle=True, random_state=SEED),
+                              method=&quot;predict_proba&quot;)[:, 1]
+    return float(roc_auc_score(frame[&quot;y&quot;].values, proba))              # cerca de 0,5: indistinguibles</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Validación fija o cruzada</b>Fija con varias semillas cuando hay datos abundantes o cómputo limitado; cruzada agrupada (StratifiedGroupKFold) cuando hay pocos datos por clase y se necesitan estimaciones estables.</div>
+<div><b>Aumentación</b>Ligera si la captura es homogénea; fuerte si en producción varían cámara, luz y encuadre. RandAugment, AugMix o TrivialAugment automatizan la elección.</div>
+<div><b>Caché preprocesada</b>Redimensionar una sola vez y guardar en disco local reduce el tiempo de cada época y garantiza que todos los modelos ven exactamente los mismos píxeles.</div>
+<div><b>Rechazo en tres conjuntos</b>Ajuste para elegir el método, validación para fijar el umbral y prueba para medir. Usar uno solo para todo produce un rechazo optimista.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m06"><div class="wrap">
+<div class="mh"><div class="n">06</div><div><h3>Canalización de datos</h3><p class="q">¿Los datos llegan al modelo de forma correcta, determinista y suficientemente rápida para el protocolo elegido?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Particiones, caché, política de aumentación.</div>
+<div><b>Entrega</b>Cargador con pruebas unitarias, medición de rendimiento, costo del protocolo.</div>
+<div><b>Control</b>CP-06 y compuerta QG-03.</div>
+<div><b>Estado</b><span class="st c">CP-06 CONDITIONAL</span><span class="st c">QG-03 CONDITIONAL</span></div>
+</div>
+<h4>Determinismo y rendimiento</h4>
+<p>Un experimento que no puede repetirse bit a bit no puede auditarse. La canalización hace que todo el azar (orden de las imágenes, recortes, giros) provenga de un generador construido con la semilla y el número de época. Doce pruebas unitarias verifican determinismo, forma y rango de los tensores, correspondencia de etiquetas, ausencia de imágenes del test y balanceo correcto. Después se mide cuántas imágenes por segundo entrega el cargador frente a las que consume el modelo: si el cargador es más lento, la GPU espera.</p>
+<figure class="fig w70"><img src="fig/t_computo.svg" alt="Árbol del cómputo" loading="lazy"><figcaption><b>Árbol de decisión para ajustar el plan al cómputo</b> según dónde esté el cuello de botella medido.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<p>Las doce pruebas pasaron. El cargador entrega 78 imágenes por segundo, muy por encima de lo que consume un ResNet-50 en CPU (1,4 imágenes por segundo): el cuello de botella es el modelo. Con ese rendimiento, la validación cruzada con cinco pliegues y tres semillas no cabía en el presupuesto, de modo que se adoptó <strong>validación fija con tres semillas</strong> y la decisión quedó registrada.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb06_01.jpg" alt="Rendimiento y costo" loading="lazy"><figcaption><b>Rendimiento del cargador y costo de cada protocolo</b> frente al presupuesto de horas por modelo candidato.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb06_02.jpg" alt="Lotes" loading="lazy"><figcaption><b>Lotes tal como los recibe el modelo:</b> vista de evaluación y dos épocas de entrenamiento de la misma imagen.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">El muestreador construye el generador con <code>[semilla, constante, época]</code>: la misma época con la misma semilla produce siempre el mismo orden, en cualquier máquina. Admite pesos para el muestreo balanceado que se probará en el módulo 10.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">class EpochSampler:
+    &quot;&quot;&quot;Orden de una época determinado por (semilla, época): la misma corrida se repite bit a bit.&quot;&quot;&quot;
+    def __init__(self, n, seed, shuffle=True, weights=None, num_samples=None):
+        self.n, self.seed, self.shuffle, self.epoch = int(n), int(seed), shuffle, 0
+        self.weights = None if weights is None else np.asarray(weights, float) / np.sum(weights)
+        self.num_samples = int(num_samples or n)
+
+    def set_epoch(self, epoch):
+        self.epoch = int(epoch)
+
+    def __iter__(self):
+        rng = np.random.default_rng([self.seed, 1_000_003, self.epoch])
+        if self.weights is not None:       # muestreo ponderado (por ejemplo, balanceado por clase)
+            order = rng.choice(self.n, size=self.num_samples, replace=True, p=self.weights)
+        else:
+            order = rng.permutation(self.n)[: self.num_samples]
+        return iter([(self.epoch, int(i)) for i in order])</code></pre></div>
+<p class="expl">La aumentación lee sus parámetros de un archivo de configuración y recibe el generador como argumento, de modo que no depende de ningún estado global.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">class TrainTransform:
+    &quot;&quot;&quot;Aumentación leída de configs/augmentation.yaml. Todo el azar proviene del generador recibido.&quot;&quot;&quot;
+    def __call__(self, img, rng):
+        c, size = self.c, self.size
+        # recorte aleatorio con escala y proporción acotadas, después redimensionado
+        img = img.resize((size, size), Image.Resampling.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
+        if rng.random() &lt; c[&quot;horizontal_flip&quot;]:
+            img = ImageOps.mirror(img)
+        if rng.random() &lt; c[&quot;vertical_flip&quot;]:
+            img = ImageOps.flip(img)
+        angle = rng.uniform(-c[&quot;rotation_degrees&quot;], c[&quot;rotation_degrees&quot;])   # con relleno por reflexión
+        img = ImageEnhance.Brightness(img).enhance(rng.uniform(*c[&quot;brightness&quot;]))
+        img = ImageEnhance.Contrast(img).enhance(rng.uniform(*c[&quot;contrast&quot;]))
+        img = ImageEnhance.Color(img).enhance(rng.uniform(*c[&quot;saturation&quot;]))
+        return img</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Bibliotecas de carga</b>DataLoader de PyTorch con <code>num_workers</code> y <code>pin_memory</code>, DALI de NVIDIA o FFCV para volúmenes grandes. La clave es medir antes de optimizar.</div>
+<div><b>Albumentations</b>Ofrece aumentaciones rápidas y bien probadas; conviene fijar su semilla y registrar la versión de la biblioteca en el experimento.</div>
+<div><b>Pruebas de la canalización</b>Una prueba que busque identificadores del test dentro de los lotes de entrenamiento detecta en segundos una fuga que tardaría semanas en notarse.</div>
+<div><b>Precisión mixta</b>En GPU, el entrenamiento en precisión mixta reduce memoria y tiempo casi sin pérdida de calidad.</div>
+</div>
+</div></article>
+
+<section class="phase" id="f04"><div class="wrap">
+<div class="pk">Fase F04</div>
+<h2>Modelos de referencia</h2>
+<p>Antes de construir el mejor modelo posible conviene saber qué se logra con poco esfuerzo. La cuarta fase fija dos referencias: el piso que dan los métodos simples y el punto de partida que ofrecen los modelos preentrenados sin ajuste.</p>
+<span class="pq">Compuerta QG-04: ¿hay un punto de partida que supera con evidencia a la línea base?</span>
+</div></section>
+
+<article class="mod" id="m07"><div class="wrap">
+<div class="mh"><div class="n">07</div><div><h3>Líneas base</h3><p class="q">¿Qué desempeño se obtiene con métodos simples y qué nivel debe superar cualquier modelo complejo para justificar su costo?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Particiones y canalización.</div>
+<div><b>Entrega</b>Escalera de líneas base con intervalos, curva de aprendizaje, umbral de mejora.</div>
+<div><b>Control</b>CP-07.</div>
+<div><b>Estado</b><span class="st c">CP-07 CONDITIONAL</span></div>
+</div>
+<h4>Métricas que tratan a todas las clases por igual</h4>
+<p>Todas las métricas salen de la matriz de confusión. La <strong>sensibilidad</strong> de una clase es la fracción de sus imágenes que el sistema detecta; la <strong>precisión</strong>, la fracción de sus predicciones que son correctas; el <strong>F1</strong>, su media armónica. El <strong>F1 macro</strong> promedia el F1 de todas las clases con el mismo peso: con un desbalance de diez a uno, un modelo que predice siempre la clase mayoritaria alcanza un 90 % de exactitud y un F1 macro muy bajo.</p>
+<div class="math">Sensibilidad = VP / (VP + FN)     Precisión = VP / (VP + FP)     F1 = 2 × P × S / (P + S)</div>
+<h4>La escalera y la incertidumbre de cada peldaño</h4>
+<p>La escalera sube desde clasificadores triviales (clase mayoritaria, aleatorio estratificado, acción constante de menor costo) a rasgos clásicos con regresión logística y gradient boosting, y a una red convolucional compacta entrenada desde cero. Cada cifra lleva su intervalo, obtenido por <strong>bootstrap por grupos</strong>: se remuestrean grupos completos miles de veces y se toman los percentiles 2,5 y 97,5. Una <strong>prueba de permutación</strong>, con las etiquetas barajadas, debe caer al azar; si no cae, hay fuga.</p>
+<div class="g2">
+<figure class="fig"><img src="fig/f_bootstrap.svg" alt="Bootstrap pareado" loading="lazy"><figcaption><b>Regla de adopción con bootstrap pareado.</b> Se adopta un cambio si el intervalo de la diferencia queda sobre cero (superioridad) o sobre el margen de -0,01 cuando aporta otra ventaja (no inferioridad).</figcaption></figure>
+<figure class="fig"><img src="fig/f_aprendizaje.svg" alt="Curva de aprendizaje" loading="lazy"><figcaption><b>Curva de aprendizaje esquemática.</b> El modelo preentrenado parte de un error mucho menor; el error de etiqueta impone un piso.</figcaption></figure>
+</div>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>0,196</b><span>F1 de la mejor línea base [0,153; 0,241]</span></div><div><b>0,192</b><span>clasificador trivial</span></div><div><b>0,153</b><span>CNN desde cero</span></div><div><b>0,246</b><span>umbral de mejora</span></div></div>
+<p>Ninguna línea base se separa del azar: el problema es visualmente difícil y el aporte de un buen preentrenamiento será grande. La permutación dio 0,172, lo que descarta fugas, y la curva de aprendizaje indica que más datos no ayudarían a los métodos simples.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb07_01.jpg" alt="Escalera de líneas base" loading="lazy"><figcaption><b>Escalera de líneas base:</b> calidad con intervalo y costo esperado por imagen según la matriz del contrato.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb07_03.jpg" alt="Curva de aprendizaje real" loading="lazy"><figcaption><b>Curva de aprendizaje y curvas de entrenamiento de la CNN.</b> El entrenamiento converge, pero no aprende algo útil.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">El bootstrap por grupos agrupa los índices por grupo una sola vez y en cada ronda elige grupos con reemplazo. Así las imágenes de una misma escena nunca se reparten entre remuestreos, lo que daría intervalos falsamente estrechos.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def group_bootstrap_indices(groups, rounds, seed):
+    &quot;&quot;&quot;Remuestreo de grupos completos: las imágenes de una misma hoja entran o salen juntas.&quot;&quot;&quot;
+    uniq, inv = np.unique(np.asarray(groups), return_inverse=True)
+    order = np.argsort(inv, kind=&quot;stable&quot;)
+    members = np.split(order, np.cumsum(np.bincount(inv))[:-1])
+    rng = np.random.default_rng(seed)
+    for _ in range(rounds):
+        pick = rng.integers(0, len(uniq), len(uniq))
+        yield np.concatenate([members[p] for p in pick])</code></pre></div>
+<p class="expl">Todas las métricas del contrato salen de la matriz de confusión en una sola función, incluida la sensibilidad viral, que cuenta como acierto cualquier diagnóstico de enfermedad para una hoja viral, y el costo esperado con la matriz de costos.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def metrics_from_confusion(cm, codes, groups, cost_matrix):
+    support, predicted, tp = cm.sum(axis=1), cm.sum(axis=0), np.diag(cm).astype(float)
+    recall = np.divide(tp, support, out=np.full(len(codes), np.nan), where=support &gt; 0)
+    precision = np.divide(tp, predicted, out=np.zeros(len(codes)), where=predicted &gt; 0)
+    f1 = np.divide(2 * precision * recall, precision + recall, out=np.zeros(len(codes)),
+                   where=(precision + recall) &gt; 0)
+    healthy = [i for i, c in enumerate(codes) if groups[c] == &quot;sana&quot;]
+    viral = [i for i, c in enumerate(codes) if groups[c] == &quot;viral&quot;]
+    return {
+        &quot;f1_macro&quot;: float(f1.mean()),
+        &quot;min_recall&quot;: float(np.nanmin(recall)),
+        # hojas virales clasificadas como afectadas, aunque no sea con la clase exacta
+        &quot;recall_viral&quot;: float(1 - cm[np.ix_(viral, healthy)].sum() / max(cm[viral].sum(), 1)),
+        &quot;healthy_specificity&quot;: float(cm[np.ix_(healthy, healthy)].sum() / max(cm[healthy].sum(), 1)),
+        &quot;expected_cost&quot;: float((cm * cost_matrix).sum() / max(cm.sum(), 1)),
+    }</code></pre></div>
+<p class="expl">Cada experimento se registra con su configuración completa y la huella de la canalización. Si una corrida ya existe con la misma configuración, se reutiliza: repetir un cuaderno no repite entrenamientos.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def run_experiment(name, config, fit_predict, stochastic=True):
+    full_config = {**config, &quot;name&quot;: name, &quot;protocol&quot;: PROTOCOL_LABEL, &quot;seeds&quot;: PROTOCOL_SEEDS,
+                   &quot;pipeline_fingerprint&quot;: PIPELINE_FP, &quot;splits&quot;: pipe.config[&quot;splits&quot;]}
+    exp_id, key, existed = registry.get_or_create(&quot;07&quot;, NOTEBOOK_ID, name, full_config)   # EXP-07-NNN
+    for seed in PROTOCOL_SEEDS:
+        for fold, train_rows, eval_rows in SCENARIOS:
+            path = registry.run_dir(exp_id) / f&quot;fold{fold}_seed{seed}.csv&quot;
+            if path.is_file():             # si la corrida ya existe con la misma configuración, se reutiliza
+                continue
+            proba = fit_predict(train_rows, eval_rows, seed, fold)
+            pd.DataFrame(proba, columns=[f&quot;p_{c}&quot; for c in CATALOG_CODES]).to_csv(path, index=False)
+    registry.upsert({&quot;exp_id&quot;: exp_id, &quot;status&quot;: &quot;completed&quot;, &quot;pipeline_fingerprint&quot;: PIPELINE_FP})</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Siempre una línea base</b>Sin ella no se sabe si 0,60 es mucho o poco. Si los métodos simples rinden mucho, conviene sospechar de un atajo antes de celebrar.</div>
+<div><b>Registro de experimentos</b>MLflow, Weights and Biases o un registro propio en CSV; lo esencial es guardar configuración, huella de los datos, semillas, métricas con intervalo y duración.</div>
+<div><b>Varias semillas</b>Una sola semilla puede mostrar diferencias de varios puntos que desaparecen al repetir. Tres semillas es el mínimo razonable.</div>
+<div><b>Comparación pareada</b>Comparar intervalos por separado casi siempre muestra solapamiento; la diferencia pareada sobre las mismas imágenes es mucho más sensible.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m08"><div class="wrap">
+<div class="mh"><div class="n">08</div><div><h3>Modelos fundacionales</h3><p class="q">¿Qué modelo preentrenado ofrece el mejor punto de partida dentro de la latencia y el presupuesto?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Particiones, umbral de mejora, latencia de destino.</div>
+<div><b>Entrega</b>Comparación pareada, frontera calidad y latencia, eficiencia de datos, candidatos.</div>
+<div><b>Control</b>CP-08 y compuerta QG-04.</div>
+<div><b>Estado</b><span class="st c">CP-08 CONDITIONAL</span><span class="st c">QG-04 CONDITIONAL</span></div>
+</div>
+<h4>Congelar primero, ajustar después</h4>
+<p>Un modelo fundacional congelado con una <strong>sonda lineal</strong> encima (una regresión logística sobre sus representaciones) se entrena en segundos y suele ser sorprendentemente bueno. Por eso es el primer candidato y la referencia contra la que se medirá cualquier ajuste fino. Se comparan varias familias con sonda lineal y kNN, se mide la latencia en el hardware de destino con lote de uno y percentil 95, y se mide qué fracción de los datos necesita cada modelo para igualar a la línea base.</p>
+<table class="stack"><thead><tr><th>Familia</th><th>Ejemplos</th><th>Fortaleza</th><th>Limitación</th></tr></thead><tbody>
+<tr><td>CNN modernas</td><td>ConvNeXt, EfficientNet</td><td>Rápidas en CPU, buen ajuste fino.</td><td>Representaciones congeladas menos generales.</td></tr>
+<tr><td>Transformadores autosupervisados</td><td>DINOv2 S, B, L</td><td>Representaciones congeladas excelentes.</td><td>Lentos en CPU los tamaños grandes.</td></tr>
+<tr><td>Visión y lenguaje</td><td>CLIP, SigLIP</td><td>Clasificación sin ejemplos.</td><td>Peores en dominios muy especializados.</td></tr>
+</tbody></table>
+<figure class="fig w70"><img src="fig/t_modelo.svg" alt="Árbol de estrategia de modelo" loading="lazy"><figcaption><b>Árbol de decisión para la estrategia de modelo</b> según las imágenes de entrenamiento por clase y la GPU disponible.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<table class="stack"><thead><tr><th>Modelo congelado</th><th>F1 macro</th><th>Latencia CPU</th><th>Decisión</th></tr></thead><tbody>
+<tr><td>DINOv2 ViT-B/14</td><td>0,718</td><td>2,0 s</td><td>Excluido por latencia</td></tr>
+<tr><td>DINOv2 ViT-S/14</td><td>0,626</td><td>0,49 s</td><td>Candidato</td></tr>
+<tr><td>ConvNeXt-Tiny</td><td>0,570</td><td>0,27 s</td><td>Candidato</td></tr>
+<tr><td>EfficientNet-B0</td><td>0,418</td><td></td><td>Descartado</td></tr>
+</tbody></table>
+<p>El salto de 0,196 a 0,626 entre la mejor línea base y un modelo fundacional congelado es la lección más clara de esta fase: con datos limitados, la calidad del preentrenamiento pesa mucho más que el método de entrenamiento. Con solo el 12,5 % de los datos, el mejor modelo congelado ya iguala a la línea base entrenada con todo.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb08_02.jpg" alt="Comparación pareada" loading="lazy"><figcaption><b>Diferencia pareada frente a la mejor línea base</b> y cambio de sensibilidad por clase.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb08_03.jpg" alt="Frontera calidad latencia" loading="lazy"><figcaption><b>Frontera calidad y latencia, y eficiencia de datos.</b> El modelo más preciso queda fuera de la latencia de destino.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">La sonda lineal estandariza las representaciones (en caché, para no recalcularlas) y ajusta una regresión logística con pesos balanceados. La decisión exige dos condiciones: superar el umbral del módulo 07 y que el límite inferior de la diferencia pareada sea positivo.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def make_logistic(spec):
+    def fit_predict(train_rows, eval_rows, seed, fold):
+        Xtr, Xev = feature_matrix(spec, train_rows), feature_matrix(spec, eval_rows)   # caché de representaciones
+        scaler = StandardScaler().fit(Xtr)
+        model = LogisticRegression(max_iter=3000, C=1.0, class_weight=&quot;balanced&quot;)
+        model.fit(scaler.transform(Xtr), y_of(train_rows))
+        return full_proba(model, scaler.transform(Xev))
+    return fit_predict
+
+def decide(threshold):                    # regla: supera el umbral del NB07 y la diferencia es significativa
+    for name in RESULTS:
+        diff = REPS[name][&quot;f1_macro&quot;] - REPS[BASE_NAME][&quot;f1_macro&quot;]       # diferencia pareada por remuestreo
+        low = float(np.quantile(diff, 0.025))
+        beats = (f1_of(name) &gt;= threshold) and (low &gt; 0)</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Catálogos de modelos</b>timm, torchvision y Hugging Face ofrecen cientos de modelos con sus pesos y estadísticas de normalización. Se registra el nombre exacto y la huella de los pesos.</div>
+<div><b>La latencia se mide, no se estima</b>En el hardware de destino, con lote de uno, varias repeticiones y el percentil 95, desde la fotografía original hasta la decisión.</div>
+<div><b>Destilación</b>Si el mejor modelo es demasiado lento, puede enseñar a uno pequeño que cumpla la latencia, conservando buena parte de su calidad.</div>
+<div><b>kNN como diagnóstico</b>Si un kNN sobre representaciones congeladas rinde casi como la sonda, las clases ya están bien separadas en ese espacio.</div>
+</div>
+</div></article>
+
+<section class="phase" id="f05"><div class="wrap">
+<div class="pk">Fase F05</div>
+<h2>Clasificación de alto desempeño</h2>
+<p>La quinta fase es la más extensa. Primero construye el mejor clasificador posible en tres pasos que compiten con la misma regla de adopción: cuánto del modelo ajustar, cómo tratar el desbalance y el ruido, y qué hiperparámetros usar. Después lo convierte en un sistema confiable, lo examina por dentro, lo mide una sola vez contra el test sellado y documenta todo lo necesario para auditarlo.</p>
+<span class="pq">Compuerta QG-05: ¿el sistema final cumple los criterios Must en el test protegido?</span>
+</div></section>
+
+<article class="mod" id="m09"><div class="wrap">
+<div class="mh"><div class="n">09</div><div><h3>Transferencia y ajuste eficiente (PEFT)</h3><p class="q">¿Ajustar el modelo preentrenado mejora al modelo congelado lo suficiente como para justificar su costo?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Candidatos del módulo 08, particiones, presupuesto de GPU.</div>
+<div><b>Entrega</b>Cribado, confirmación con tres semillas, modelo campeón y receta.</div>
+<div><b>Control</b>CP-09.</div>
+<div><b>Estado</b><span class="st c">CP-09 CONDITIONAL</span></div>
+</div>
+<h4>Cuánto del modelo conviene tocar</h4>
+<table class="stack"><thead><tr><th>Estrategia</th><th>Qué se entrena</th><th>Parámetros</th><th>Cuándo conviene</th></tr></thead><tbody>
+<tr><td>Sonda lineal</td><td>Solo la cabeza sobre el cuerpo congelado.</td><td>&lt; 0,1 %</td><td>Pocos datos, sin GPU o como referencia.</td></tr>
+<tr><td>BitFit</td><td>Sesgos y normalizaciones de todas las capas.</td><td>~0,1 %</td><td>Pocos datos con algo de GPU.</td></tr>
+<tr><td>LoRA</td><td>Matrices de bajo rango añadidas a las capas lineales.</td><td>0,5 a 2 %</td><td>Datos moderados; muy eficiente en memoria.</td></tr>
+<tr><td>Ajuste parcial</td><td>El último cuarto de la red más la cabeza.</td><td>10 a 30 %</td><td>Dominio algo distinto del preentrenamiento.</td></tr>
+<tr><td>Ajuste completo</td><td>Toda la red.</td><td>100 %</td><td>Muchos datos y dominio muy distinto.</td></tr>
+</tbody></table>
+<p><strong>LoRA</strong> reemplaza cada capa lineal <code>W x</code> por <code>W x + (α / r) B A x</code>, donde A y B son matrices pequeñas de rango r. B empieza en cero, así que al inicio el modelo es exactamente el preentrenado. <strong>LP-FT</strong> (sonda lineal y luego ajuste fino) inicializa la cabeza con la sonda antes de liberar el cuerpo: una cabeza aleatoria envía gradientes caóticos que destruyen parte de lo aprendido en el preentrenamiento.</p>
+<div class="call key"><b>Comprobación previa obligatoria</b><p>Antes de cualquier experimento, el modelo debe sobreajustar un lote pequeño hasta el 100 %. Si no lo logra, hay un error en la canalización, la pérdida o el optimizador, y ningún resultado posterior es confiable.</p></div>
+<div class="band run">Ejecución en AgroVision AI</div>
+<p>La primera comprobación falló: tras 25 pasos el modelo solo acertaba el 33 % del lote. Con 100 pasos alcanzó el 100 %, lo que confirmó que la canalización era correcta y el problema era de presupuesto. En el cribado destacaron ViT-S/14 con LoRA (0,643) y ConvNeXt-Tiny con ajuste completo (0,630). En la confirmación con tres semillas, <strong>ConvNeXt-Tiny con ajuste completo</strong> obtuvo un F1 de 0,610, con una ventaja de +0,406 [0,301; 0,503] sobre la línea base, pero de solo +0,040 [-0,030; 0,117] sobre el mismo modelo congelado: una diferencia no significativa.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb09_02.jpg" alt="Cribado" loading="lazy"><figcaption><b>Cribado:</b> calidad frente a la fracción de parámetros entrenados, en escala logarítmica, y costo por época de cada combinación.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb09_03.jpg" alt="Evidencia pareada" loading="lazy"><figcaption><b>Evidencia pareada del ajuste fino</b> frente a la línea base y frente al congelado, y sensibilidad por clase.</figcaption></figure>
+</div>
+<figure class="fig nb"><img src="img/nb09_04.jpg" alt="Curvas del cribado" loading="lazy"><figcaption><b>Curvas del cribado por estrategia.</b> Continua, validación interna; discontinua, entrenamiento. La separación entre ambas es la brecha de generalización.</figcaption></figure>
+<div class="band cod">Código esencial</div>
+<p class="expl">El adaptador LoRA envuelve una capa lineal existente sin modificar sus pesos. Solo <code>lora_a</code> y <code>lora_b</code> son entrenables.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">class LoRALinear(nn.Module):
+    &quot;&quot;&quot;Capa lineal congelada más un adaptador de bajo rango: W x + (alpha / r) B A x.
+    B empieza en cero: al inicio el modelo es exactamente el preentrenado.&quot;&quot;&quot;
+    def __init__(self, base, r=8, alpha=16):
+        super().__init__()
+        self.base, self.scale = base, alpha / r
+        self.lora_a = nn.Parameter(torch.empty(r, base.in_features))
+        self.lora_b = nn.Parameter(torch.zeros(base.out_features, r))
+        nn.init.kaiming_uniform_(self.lora_a, a=math.sqrt(5))
+
+    def forward(self, x):
+        return self.base(x) + (x @ self.lora_a.t() @ self.lora_b.t()) * self.scale</code></pre></div>
+<p class="expl">Una sola función define qué parámetros se entrenan en cada estrategia. Todo empieza congelado y cada estrategia libera lo suyo; así las cinco comparten el mismo bucle de entrenamiento.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def apply_strategy(clf, strategy, partial_fraction=0.25):
+    for p in clf.backbone.parameters():
+        p.requires_grad = False            # por defecto todo congelado
+    if strategy == &quot;bitfit&quot;:               # solo sesgos y normalizaciones
+        for name, p in clf.backbone.named_parameters():
+            if name.endswith(&quot;bias&quot;) or is_norm_param(name):
+                p.requires_grad = True
+    elif strategy == &quot;lora&quot;:               # cada capa lineal recibe un adaptador
+        for name, module in linear_layers(clf.backbone):
+            replace_module(clf.backbone, name, LoRALinear(module))
+    elif strategy == &quot;parcial&quot;:            # el último 25 % de los parámetros, desde la salida hacia atrás
+        params, acc = list(clf.backbone.parameters()), 0
+        total = sum(p.numel() for p in params)
+        for p in reversed(params):
+            if acc &gt;= partial_fraction * total:
+                break
+            p.requires_grad, acc = True, acc + p.numel()
+    elif strategy == &quot;completo&quot;:
+        for p in clf.backbone.parameters():
+            p.requires_grad = True</code></pre></div>
+<p class="expl">LP-FT en la práctica: se ajusta una regresión logística sobre las representaciones estandarizadas y la estandarización se pliega en los pesos de la cabeza, que arranca desde una solución buena.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def init_head_from_probe(clf, probe_loader, y_probe, device, c=1.0):
+    &quot;&quot;&quot;LP-FT: la cabeza parte de una regresión logística sobre las representaciones congeladas.&quot;&quot;&quot;
+    X = extract_features(clf.backbone, probe_loader, device)
+    mu, sd = X.mean(axis=0), X.std(axis=0) + 1e-6
+    model = LogisticRegression(max_iter=3000, C=c).fit((X - mu) / sd, y_probe)
+    w = model.coef_ / sd                                   # la estandarización se pliega en los pesos
+    b = model.intercept_ - (model.coef_ * mu / sd).sum(axis=1)
+    with torch.no_grad():
+        clf.head.weight.copy_(torch.as_tensor(w)); clf.head.bias.copy_(torch.as_tensor(b))</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Tasas de aprendizaje diferenciadas</b>El cuerpo aprende diez veces más despacio que la cabeza, con calentamiento y decaimiento coseno.</div>
+<div><b>Bibliotecas PEFT</b>La biblioteca peft de Hugging Face ofrece LoRA, IA3 y adaptadores listos; la implementación propia permite controlar exactamente qué capas se adaptan.</div>
+<div><b>Comparar con el congelado</b>Si el ajuste no supera con evidencia al congelado, se conserva el congelado: es más barato de entrenar, de mantener y de explicar.</div>
+<div><b>Parada temprana</b>Con una validación interna separada del entrenamiento, se conserva la mejor época y no la última.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m10"><div class="wrap">
+<div class="mh"><div class="n">10</div><div><h3>Desbalance y ruido de etiquetas</h3><p class="q">¿Algún tratamiento del desbalance o del ruido mejora la clase más débil sin perjudicar el conjunto?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Receta campeona del módulo 09, matriz de ruido del módulo 04.</div>
+<div><b>Entrega</b>Diagnóstico, cribado de variantes, decisión de adopción.</div>
+<div><b>Control</b>CP-10.</div>
+<div><b>Estado</b><span class="st c">CP-10 CONDITIONAL</span></div>
+</div>
+<h4>Dos problemas distintos con remedios distintos</h4>
+<p>El <strong>desbalance</strong> hace que el modelo prefiera la clase mayoritaria porque equivocarse en la minoritaria apenas mueve la pérdida. El <strong>ruido de etiquetas</strong> enseña al modelo cosas falsas, y las redes profundas acaban memorizándolas. Primero se diagnostica cuánto pesa cada uno; después se prueban tratamientos como variantes frente a la receta base, con la misma regla de adopción.</p>
+<table class="stack"><thead><tr><th>Tratamiento</th><th>Ataca</th><th>Observación</th></tr></thead><tbody>
+<tr><td>Pesos por clase (número efectivo)</td><td>Desbalance</td><td>Simple; inestable con razones extremas.</td></tr>
+<tr><td>Muestreo balanceado</td><td>Desbalance</td><td>Repite imágenes minoritarias; riesgo de sobreajuste.</td></tr>
+<tr><td>Pérdida focal</td><td>Desbalance y ejemplos difíciles</td><td>Reduce el peso de los ejemplos fáciles.</td></tr>
+<tr><td>Ajuste de logits</td><td>Desbalance</td><td>Corrige el sesgo hacia las clases frecuentes.</td></tr>
+<tr><td>Suavizado de etiquetas</td><td>Ruido moderado</td><td>Reduce la sobreconfianza casi sin costo.</td></tr>
+<tr><td>Entropía cruzada generalizada</td><td>Ruido alto</td><td>Más robusta, aprende más despacio.</td></tr>
+<tr><td>Pesos por fiabilidad</td><td>Ruido localizado</td><td>Usa la matriz de ruido del módulo 04.</td></tr>
+</tbody></table>
+<figure class="fig w70"><img src="fig/t_desbalance.svg" alt="Árbol del desbalance" loading="lazy"><figcaption><b>Árbol de decisión para el desbalance</b> según la razón de desbalance y la sensibilidad de la clase más débil.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<p>El diagnóstico mostró una razón de desbalance de 12,8 en entrenamiento y un ruido estimado del 31,7 %. Se cribaron siete variantes y <strong>ninguna superó a la receta base con evidencia</strong>; la sensibilidad de la clase más débil quedó en 0,400. Que ninguna variante se adopte es un resultado válido: la regla evita incorporar complejidad que no aporta.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb10_01.jpg" alt="Diagnóstico" loading="lazy"><figcaption><b>Diagnóstico:</b> sensibilidad de cada clase frente a sus imágenes de desarrollo, y ruido estimado por clase.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb10_02.jpg" alt="Cribado de variantes" loading="lazy"><figcaption><b>Cribado de variantes</b> frente a la receta base: F1 macro y sensibilidad mínima por clase.</figcaption></figure>
+</div>
+<figure class="fig nb w70"><img src="img/nb10_04.jpg" alt="Sensibilidad por clase" loading="lazy"><figcaption><b>Sensibilidad por clase</b> de la receta base, el ajuste de logits y el suavizado de etiquetas; entre paréntesis, imágenes de desarrollo.</figcaption></figure>
+<div class="band cod">Código esencial</div>
+<p class="expl">Todas las variantes se expresan como una función de pérdida intercambiable. El resto del entrenamiento no cambia, lo que garantiza que la comparación mide solo el efecto del tratamiento.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def build_loss(kind, fit_rows):
+    n = class_counts(fit_rows)
+    if kind == &quot;ce_pesos&quot;:                 # número efectivo de muestras (Cui et al., 2019)
+        beta = 1 - 1 / max(n.sum(), 2)
+        w = (1 - beta) / (1 - beta ** np.maximum(n, 1))
+        w = torch.tensor(w / (w * n).sum() * n.sum(), dtype=torch.float32, device=DEVICE)
+        return lambda logits, y: F.cross_entropy(logits.float(), y, weight=w)
+    if kind == &quot;focal&quot;:                    # reduce el peso de los ejemplos fáciles
+        def focal(logits, y):
+            ce = F.cross_entropy(logits.float(), y, reduction=&quot;none&quot;)
+            return ((1 - torch.exp(-ce)) ** FOCAL_GAMMA * ce).mean()
+        return focal
+    if kind == &quot;logit_ajustado&quot;:           # Menon et al. (2021): se entrena con logits desplazados
+        log_prior = torch.tensor(np.log((n + 1) / (n.sum() + K)), dtype=torch.float32, device=DEVICE)
+        return lambda logits, y: F.cross_entropy(logits.float() + LOGIT_TAU * log_prior, y)
+    if kind == &quot;suavizado&quot;:
+        return lambda logits, y: F.cross_entropy(logits.float(), y, label_smoothing=LABEL_SMOOTHING)
+    if kind == &quot;gce&quot;:                      # entropía cruzada generalizada, robusta al ruido
+        def gce(logits, y):
+            p = torch.softmax(logits.float(), 1).gather(1, y[:, None]).clamp_min(1e-6)
+            return ((1 - p ** GCE_Q) / GCE_Q).mean()
+        return gce</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Lo mejor contra el desbalance</b>Conseguir más imágenes de la clase minoritaria. Ningún truco de pérdida reemplaza datos reales.</div>
+<div><b>Ajuste a posteriori</b>Mover los umbrales de decisión en validación no requiere reentrenar y a menudo logra lo mismo que los pesos.</div>
+<div><b>Co-teaching y DivideMix</b>Métodos avanzados para ruido alto que entrenan dos redes que se filtran ejemplos mutuamente; útiles con mucho dato y mucho ruido.</div>
+<div><b>Mirar la clase más débil</b>Un tratamiento puede subir el F1 global y hundir una clase crítica. La decisión se toma por clase.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m11"><div class="wrap">
+<div class="mh"><div class="n">11</div><div><h3>Optimización avanzada</h3><p class="q">¿Una búsqueda de hiperparámetros con presupuesto controlado mejora la receta vigente?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Receta vigente y sus curvas.</div>
+<div><b>Entrega</b>Diagnóstico, trayectoria de búsqueda, importancia de hiperparámetros, receta final.</div>
+<div><b>Control</b>CP-11.</div>
+<div><b>Estado</b><span class="st c">CP-11 CONDITIONAL</span></div>
+</div>
+<h4>Diagnosticar antes de buscar</h4>
+<p>Las curvas de validación dicen qué le pasa a la receta: si el mínimo llega antes de liberar el cuerpo, la cabeza basta; si sigue mejorando al terminar, está subentrenada; si empeora tras su mejor época, sobreajusta. El diagnóstico decide qué dimensiones buscar: más capacidad o épocas si se queda corta, más regularización si sobreajusta.</p>
+<h4>Halving sucesivo con muestreo de Sobol</h4>
+<p>Una <strong>secuencia de Sobol</strong> reparte las configuraciones por el espacio de búsqueda de forma más uniforme que el azar. El <strong>halving sucesivo</strong> entrena todas con una fracción del presupuesto y solo el mejor tercio pasa al siguiente escalón con el triple de presupuesto. Así se exploran muchas configuraciones gastando el presupuesto completo solo en las prometedoras.</p>
+<figure class="fig w70"><img src="fig/f_halving.svg" alt="Halving sucesivo" loading="lazy"><figcaption><b>Halving sucesivo.</b> De 27 configuraciones con un cuarto del presupuesto, solo 9 pasan al segundo escalón y 3 al presupuesto completo.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<p>El diagnóstico de la receta vigente fue <strong>sobreajuste</strong>. Se exploraron 27 configuraciones en cinco dimensiones con dos escalones en 15,8 minutos. Ninguna se adoptó: el 80,6 % de los ensayos alcanzó su mejor punto en la etapa de la cabeza, señal de que con este volumen el ajuste profundo no aporta. La latencia estimada del sistema fue de 0,266 segundos.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb11_01.jpg" alt="Diagnóstico de entrenamiento" loading="lazy"><figcaption><b>Diagnóstico del entrenamiento:</b> curvas por semilla y diagnóstico dominante.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb11_02.jpg" alt="Búsqueda" loading="lazy"><figcaption><b>Trayectoria de la búsqueda</b> frente a la receta vigente y supervivientes de cada escalón.</figcaption></figure>
+</div>
+<figure class="fig nb"><img src="img/nb11_03.jpg" alt="Importancia" loading="lazy"><figcaption><b>Importancia de los hiperparámetros:</b> correlación de rangos entre cada valor y el resultado en el primer escalón.</figcaption></figure>
+<div class="band cod">Código esencial</div>
+<p class="expl">El diagnóstico se reduce a cuatro reglas sobre la curva de pérdida de validación interna.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def classify_curve(curve):
+    stages = pd.DataFrame(curve)
+    inner = stages[&quot;inner_val_loss&quot;].to_numpy(float)
+    best = int(np.nanargmin(inner))
+    if stages[&quot;stage&quot;].iloc[best] == &quot;cabeza&quot;:
+        return &quot;la cabeza basta&quot;, best     # el mínimo llegó antes de liberar el cuerpo
+    if best == len(inner) - 1:
+        return &quot;subentrenada&quot;, best        # seguía mejorando al terminar
+    if inner[-1] &gt; inner[best] * 1.05:
+        return &quot;sobreajuste&quot;, best         # empeoró más de un 5 % tras su mejor época
+    return &quot;equilibrada&quot;, best</code></pre></div>
+<p class="expl">El plan del halving calcula, antes de entrenar, cuántos ensayos tendrá cada escalón, con qué fracción del presupuesto y cuánto costará en total.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def schedule(n0, n_rungs):
+    &quot;&quot;&quot;Halving sucesivo con factor ETA: cada escalón conserva 1/ETA de los ensayos con ETA veces más presupuesto.&quot;&quot;&quot;
+    fractions = [ETA ** -(n_rungs - 1 - k) for k in range(n_rungs)]
+    counts = [max(1, math.ceil(n0 / ETA ** k)) for k in range(n_rungs)]
+    cost = sum(c * run_minutes(f) for c, f in zip(counts, fractions))
+    return fractions, counts, cost
+
+sampler = qmc.Sobol(d=len(SPACE), scramble=True, seed=SEED)     # cubre el espacio mejor que el azar
+trials = [decode(u) for u in sampler.random(n0)]</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Optuna, Ray Tune, Hyperband</b>Implementan halving, Hyperband, búsqueda bayesiana con TPE y poda de ensayos; conviene registrar cada ensayo como experimento.</div>
+<div><b>Pocas dimensiones</b>Tasa de aprendizaje, regularización, intensidad de aumentación y épocas explican casi siempre la mayor parte de la variación.</div>
+<div><b>Decisiones de inferencia</b>Promediar aumentaciones en prueba o subir la resolución mejora a veces la calidad a costa de latencia: se evalúan con la misma regla.</div>
+<div><b>Confirmar la ganadora</b>La mejor configuración de una búsqueda está sesgada al alza. Se confirma con semillas nuevas antes de adoptarla.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m12"><div class="wrap">
+<div class="mh"><div class="n">12</div><div><h3>Confiabilidad</h3><p class="q">¿Las probabilidades del modelo son fiables, qué acción minimiza el costo, cuándo debe abstenerse y qué entradas debe rechazar?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Modelo final, partición de calibración, rechazo de ajuste y validación, matriz de costos.</div>
+<div><b>Entrega</b>Calibración, política de decisión, umbral de abstención, método y umbral de rechazo.</div>
+<div><b>Control</b>CP-12.</div>
+<div><b>Estado</b><span class="st c">CP-12 CONDITIONAL</span></div>
+</div>
+<h4>Un sistema en tres capas</h4>
+<p>Un clasificador responde siempre, aunque la imagen sea un zapato o una hoja borrosa. Un sistema confiable añade dos capas alrededor: antes, un <strong>rechazo</strong> que devuelve lo que no pertenece al dominio; después, una <strong>política</strong> que elige la acción de menor costo o deriva el caso cuando la confianza no alcanza. Cada capa se ajusta con datos distintos y ninguna ve el test.</p>
+<figure class="fig w70"><img src="fig/d_sistema.svg" alt="Sistema en capas" loading="lazy"><figcaption><b>Sistema completo en tres capas:</b> rechazo, clasificador calibrado y política por costo con abstención.</figcaption></figure>
+<div class="g2">
+<div>
+<h4>Calibración</h4>
+<p>Un modelo está calibrado cuando, entre las imágenes a las que asigna un 80 % de confianza, acierta en el 80 %. Las redes modernas suelen estar sobreconfiadas. El <strong>error de calibración esperado (ECE)</strong> agrupa las predicciones por confianza y promedia la distancia entre confianza y acierto. El <strong>escalado de temperatura</strong> divide los logits por un único parámetro T ajustado en la partición de calibración; el escalado vectorial y la regresión isotónica tienen más parámetros y necesitan más datos por clase.</p>
+<div class="math">ECE = Σ_b (n_b / N) × abs(acierto_b − confianza_b)</div>
+</div>
+<figure class="fig"><img src="fig/f_fiabilidad.svg" alt="Diagrama de fiabilidad" loading="lazy"><figcaption><b>Diagrama de fiabilidad.</b> La diagonal es la calibración perfecta; la curva clara, un modelo sobreconfiado; la oscura, el mismo modelo con temperatura.</figcaption></figure>
+</div>
+<div class="g2">
+<figure class="fig"><img src="fig/f_riesgo.svg" alt="Riesgo y cobertura" loading="lazy"><figcaption><b>Curva de riesgo y cobertura.</b> A menor cobertura, menor error en los casos que se deciden. El punto marca el umbral que decide el 80 % con riesgo admisible.</figcaption></figure>
+<div>
+<h4>Abstención y rechazo no son lo mismo</h4>
+<p>La <strong>abstención</strong> actúa sobre imágenes del dominio correcto cuando el modelo duda: si la confianza calibrada no alcanza el umbral, el caso va al especialista. El umbral se elige como el de mayor cobertura cuyo riesgo cumple la meta del contrato.</p>
+<p>El <strong>rechazo</strong> actúa sobre imágenes ajenas al dominio. Se mide con un puntaje de rareza (máxima probabilidad, entropía, distancia al vecino más cercano en el espacio de representaciones o distancia de Mahalanobis) y se evalúa con el <strong>AUROC</strong>: la probabilidad de que una imagen ajena reciba más rareza que una válida.</p>
+</div>
+</div>
+<figure class="fig w70"><img src="fig/t_calibracion.svg" alt="Árbol de calibración" loading="lazy"><figcaption><b>Árbol de decisión para la calibración</b> según el número de imágenes de calibración por clase.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>0,122</b><span>ECE sin calibrar, elegido</span></div><div><b>0,635</b><span>umbral de abstención</span></div><div><b>80,1 %</b><span>cobertura con 17,8 % de riesgo</span></div><div><b>1,000</b><span>AUROC del rechazo kNN en validación</span></div></div>
+<p>Ningún método de calibración mejoró al modelo con ajuste cruzado: la temperatura llevó el ECE de 0,122 a 0,189, de modo que se dejó sin calibrar y la decisión quedó declarada. La política por costos fija la abstención en 0,635, con un riesgo selectivo del 17,8 % (límite superior 25,3 %), lejos de la meta del 5 %. Para el rechazo se eligió la similitud con el sexto vecino más cercano. Ninguna afección viral se declaró sana en la partición de calibración.</p>
+<div class="g3">
+<figure class="fig nb"><img src="img/nb12_02.jpg" alt="Calibración" loading="lazy"><figcaption><b>Calibración con ajuste cruzado.</b> La temperatura empeora el ECE.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb12_04.jpg" alt="Riesgo cobertura real" loading="lazy"><figcaption><b>Riesgo y cobertura</b> con la política elegida; el punto queda sobre la zona del contrato.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb12_06.jpg" alt="Sistema completo" loading="lazy"><figcaption><b>Salidas del sistema completo</b> para imágenes válidas y fugas del rechazo.</figcaption></figure>
+</div>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb12_03.jpg" alt="Políticas" loading="lazy"><figcaption><b>Políticas de decisión.</b> Bayes con costos sacrifica algo de especificidad sana a cambio del menor costo esperado.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb12_05.jpg" alt="Rechazo" loading="lazy"><figcaption><b>Elección del rechazo:</b> curvas ROC en el conjunto de ajuste y distribución del puntaje elegido.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">La temperatura se ajusta minimizando la pérdida logarítmica sobre un solo parámetro. El ajuste cruzado entrena el calibrador en unos pliegues y lo evalúa en el apartado, para no medir la calibración con los mismos datos que la ajustaron.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">class Temperature:
+    def fit(self, p, y):
+        z = logits_of(p)
+        res = minimize_scalar(lambda lt: nll(softmax(z / np.exp(lt)), y), bounds=(-3, 3), method=&quot;bounded&quot;)
+        self.T = float(np.exp(res.x))      # un solo parámetro: casi imposible sobreajustarlo
+        return self
+    def transform(self, p):
+        return softmax(logits_of(p) / self.T)
+
+def cross_fit(method, p, y, folds):
+    &quot;&quot;&quot;Se ajusta en los pliegues restantes y se evalúa en el apartado: estimación honesta.&quot;&quot;&quot;
+    out = np.zeros_like(p)
+    for f in np.unique(folds):
+        tr, te = folds != f, folds == f
+        out[te] = METHODS[method]().fit(p[tr], y[tr]).transform(p[te])
+    return out</code></pre></div>
+<p class="expl">La regla de Bayes es un producto matricial: probabilidades por matriz de costos da el costo esperado de cada decisión. La curva de riesgo y cobertura ordena los casos por confianza y acumula aciertos y costos.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def decide(p, policy):
+    if policy == &quot;clase más probable&quot;:
+        return p.argmax(axis=1)
+    if policy == &quot;Bayes con costos&quot;:
+        return (p @ COST_MATRIX).argmin(axis=1)     # costo esperado de cada decisión, se elige el menor
+
+def risk_coverage(score, correct, cost_decide, cost_derive):
+    &quot;&quot;&quot;Para cada umbral: cobertura, riesgo selectivo y costo por caso derivando el resto.&quot;&quot;&quot;
+    order = np.argsort(-score, kind=&quot;stable&quot;)
+    c, cd, cr = correct[order], cost_decide[order], cost_derive[order]
+    n = np.arange(1, len(c) + 1)
+    cost = (np.cumsum(cd) + (cr.sum() - np.cumsum(cr))) / len(c)
+    return pd.DataFrame({&quot;tau&quot;: score[order], &quot;coverage&quot;: n / len(c),
+                         &quot;risk&quot;: 1 - np.cumsum(c) / n, &quot;cost_per_case&quot;: cost})</code></pre></div>
+<p class="expl">El mismo puntaje de rechazo se usa en la elección, en la validación y en la evaluación final. Mayor puntaje significa más típico del dominio.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def rejection_score(feats, q):
+    &quot;&quot;&quot;Mayor significa más típico del dominio. El método se elige por AUROC en el conjunto de ajuste.&quot;&quot;&quot;
+    if SCORE == &quot;Mahalanobis&quot;:
+        return -np.stack([np.einsum(&quot;ij,jk,ik-&gt;i&quot;, feats - m, PREC, feats - m) for m in MEANS], axis=1).min(axis=1)
+    if SCORE.startswith(&quot;similitud kNN&quot;):
+        b = feats / (np.linalg.norm(feats, axis=1, keepdims=True) + 1e-9)
+        return np.sort(b @ REF_N.T, axis=1)[:, -KNN_K]        # similitud con el k-ésimo vecino
+    if SCORE == &quot;entropía negativa&quot;:
+        return (q * np.log(np.clip(q, 1e-12, 1))).sum(axis=1)
+    return q.max(axis=1)                                     # máxima probabilidad</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Predicción conforme</b>Devuelve un conjunto de clases con garantía de cobertura estadística; útil cuando el especialista prefiere dos o tres candidatas a una sola.</div>
+<div><b>Rechazo con datos reales</b>El umbral se ajusta con imágenes válidas de varias fuentes; si solo se usa la fuente principal, el rechazo bloqueará casos válidos de otras.</div>
+<div><b>Energía y ODIN</b>Otros puntajes de rareza basados en los logits; Mahalanobis con covarianza encogida (Ledoit-Wolf) funciona bien sobre representaciones.</div>
+<div><b>Declarar lo que no se logra</b>Si ningún calibrador mejora, se deja sin calibrar y se declara: forzar un método que empeora el ECE es peor.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m13"><div class="wrap">
+<div class="mh"><div class="n">13</div><div><h3>Explicabilidad y análisis de errores</h3><p class="q">¿Dónde se equivoca el sistema, por qué y en qué se fija para decidir?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Sistema del módulo 12 y predicciones fuera de pliegue.</div>
+<div><b>Entrega</b>Mapa de errores con costo, subgrupos débiles, taxonomía de errores, explicaciones verificadas.</div>
+<div><b>Control</b>CP-13.</div>
+<div><b>Estado</b><span class="st c">CP-13 CONDITIONAL</span></div>
+</div>
+<h4>Los errores se ordenan por costo, no por cantidad</h4>
+<p>Una sola afección viral declarada sana puede costar más que decenas de confusiones entre dos enfermedades del mismo grupo. El análisis empieza por el costo total de cada tipo de error, busca subgrupos con exceso de error mediante la prueba exacta de Fisher con control de falsos descubrimientos y clasifica cada error en una taxonomía con acción propia: etiqueta probablemente errónea (revisar), caso ambiguo (aceptar o derivar), imagen atípica (rechazar) o error genuino del modelo (mejorar el modelo).</p>
+<h4>Grad-CAM y su verificación</h4>
+<p><strong>Grad-CAM</strong> pondera los mapas de activación de una capa convolucional por el gradiente de la clase y produce un mapa de calor sobre la imagen. Un mapa convincente no prueba nada por sí mismo. La <strong>prueba de borrado</strong> elimina primero las regiones que el mapa marca como importantes: si el mapa es fiel, la probabilidad cae mucho más rápido que borrando al azar. La <strong>prueba de aleatorización</strong> recalcula el mapa con pesos aleatorios: si el mapa apenas cambia, no explica al modelo sino a la imagen.</p>
+<figure class="fig w55"><img src="fig/f_borrado.svg" alt="Prueba de borrado" loading="lazy"><figcaption><b>Prueba de fidelidad por borrado.</b> Una explicación fiel hace caer la probabilidad mucho más rápido que el borrado al azar.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>43</b><span>errores fuera de pliegue (26,7 %)</span></div><div><b>46,5 %</b><span>atrapados por la abstención</span></div><div><b>1</b><span>error crítico</span></div><div><b>87,5 %</b><span>explicaciones fieles</span></div></div>
+<p>La taxonomía clasificó 11 errores como probable etiqueta errónea, 13 como casos ambiguos, 5 como imágenes atípicas y 14 como errores genuinos del modelo. HEALTHY y CGM aparecieron como subgrupos con exceso de error. La correlación mediana en la prueba de aleatorización fue de 0,14, baja como debe ser, y la atribución se concentra sobre la hoja y no sobre el fondo.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb13_01.jpg" alt="Mapa de errores" loading="lazy"><figcaption><b>Mapa de errores</b> fuera de pliegue y costo total por tipo de error.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb13_04.jpg" alt="Taxonomía" loading="lazy"><figcaption><b>Taxonomía de errores</b> en el espacio de representaciones del modelo preentrenado.</figcaption></figure>
+</div>
+<figure class="fig nb"><img src="img/nb13_05.jpg" alt="Galería Grad-CAM" loading="lazy"><figcaption><b>Galería de explicaciones Grad-CAM.</b> El borde rojo indica error; el modelo mira lesiones y nervaduras.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb13_06.jpg" alt="Fiabilidad de explicaciones" loading="lazy"><figcaption><b>Fiabilidad de las explicaciones:</b> borrado, aleatorización y foco sobre la hoja en aciertos y errores.</figcaption></figure>
+<div class="band cod">Código esencial</div>
+<p class="expl">Grad-CAM se implementa con dos ganchos: uno guarda la activación de la capa en la pasada hacia adelante y otro su gradiente en la pasada hacia atrás. El peso de cada canal es el gradiente promedio; el mapa es la suma ponderada, sin valores negativos, interpolada al tamaño de la imagen. La curva de borrado aplica la verificación.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def grad_cam(model, x, target, layer):
+    store = {}
+    module = dict(model.backbone.named_modules())[layer]
+    def fwd(mod, inp, out):
+        store[&quot;act&quot;] = out
+        out.register_hook(lambda g: store.__setitem__(&quot;grad&quot;, g))
+    h = module.register_forward_hook(fwd)
+    logits = model(x.clone().requires_grad_(True))
+    model.zero_grad(set_to_none=True)
+    logits[torch.arange(len(x)), target].sum().backward()
+    h.remove()
+    w = store[&quot;grad&quot;].mean(dim=(2, 3), keepdim=True)                  # peso de cada canal
+    cam = F.relu((w * store[&quot;act&quot;]).sum(dim=1, keepdim=True))         # suma ponderada de activaciones
+    cam = F.interpolate(cam, size=x.shape[-2:], mode=&quot;bilinear&quot;, align_corners=False)[:, 0]
+    return (cam / cam.flatten(1).max(dim=1).values.clamp_min(1e-9)[:, None, None]).detach().cpu().numpy()
+
+def deletion_curve(x, order, cls):
+    &quot;&quot;&quot;Borra primero las celdas más importantes según el mapa: si el mapa es fiel, la probabilidad cae rápido.&quot;&quot;&quot;
+    batch = torch.cat([delete_cells(x, order[:max(1, int(round(f * GRID * GRID)))]) for f in STEPS])
+    with torch.no_grad():
+        return torch.softmax(clf(batch), 1)[:, cls].cpu().numpy()</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Otros métodos de atribución</b>Integrated Gradients, SHAP, oclusión o mapas de atención en transformadores. Todos requieren las mismas pruebas de fidelidad.</div>
+<div><b>Subgrupos con metadatos</b>Fuente, cámara, hora, región o calidad de la imagen. Un sistema puede ser bueno en promedio y malo en un subgrupo que importa.</div>
+<div><b>Revisar con el especialista</b>La galería de errores con su mapa de calor es la mejor forma de que el especialista detecte etiquetas erróneas o síntomas mal definidos.</div>
+<div><b>Vigilancia heredada</b>Los subgrupos débiles encontrados aquí pasan a la evaluación final y al plan de monitoreo como indicadores a vigilar.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m14"><div class="wrap">
+<div class="mh"><div class="n">14</div><div><h3>Evaluación final</h3><p class="q">¿El sistema, congelado, cumple los criterios de aceptación del contrato en datos que nunca vio?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Sistema congelado con huella, test protegido, test externo, rechazo de prueba, contrato.</div>
+<div><b>Entrega</b>Resultados por criterio con intervalo, comportamiento operativo, veredicto de QG-05.</div>
+<div><b>Control</b>CP-14 y compuerta QG-05.</div>
+<div><b>Estado</b><span class="st f">CP-14 FAILED</span><span class="st f">QG-05 FAILED</span></div>
+</div>
+<h4>El test se abre una sola vez</h4>
+<p>Antes de abrirlo se verifican las huellas del sistema y del test, y que la bitácora de accesos solo contenga los módulos autorizados. Después se mide todo de una vez: clasificación, calibración, abstención, rechazo lejano y cercano, generalización a otra fuente, latencia y costo operativo. Cada criterio recibe uno de tres veredictos: <strong>cumple con evidencia</strong> si todo el intervalo cumple, <strong>no cumple</strong> si todo el intervalo incumple, y <strong>no concluyente</strong> en otro caso. Si después de ver el test se cambia algo y se vuelve a medir, el test se convirtió en validación y deja de servir como evidencia.</p>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>0,566</b><span>F1 macro [0,486; 0,634], meta 0,85</span></div><div><b>0,982</b><span>virales detectadas, cumple</span></div><div><b>0,997</b><span>AUROC del rechazo, cumple</span></div><div><b>706 ms</b><span>latencia p95, cumple</span></div></div>
+<p>CMD alcanzó una sensibilidad de 0,964; las demás clases quedaron entre 0,400 y 0,486. Tres criterios Must no se cumplieron: F1 macro, sensibilidad por clase y calibración (ECE 0,183). Además falló un criterio crítico de proceso: la bitácora mostraba lecturas del test a nombre del módulo 00, no autorizado. Eran las reservas del módulo 03 con el identificador equivocado, pero el control no puede distinguirlo y hace bien en fallar.</p>
+<div class="g2">
+<figure class="fig"><img src="fig/d_confusion.svg" alt="Matriz de confusión" loading="lazy"><figcaption><b>Matriz de confusión y métricas por clase</b> en el test protegido (258 imágenes). Los recuadros marcan afecciones virales declaradas sanas.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb14_02.jpg" alt="Calibración en test" loading="lazy"><figcaption><b>Calibración y abstención en el test:</b> ECE con banda de consistencia, riesgo y cobertura.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb14_03.jpg" alt="Rechazo en test" loading="lazy"><figcaption><b>Rechazo:</b> AUROC 0,997 en el lejano y 0,936 en el cercano, con la distribución del puntaje.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb14_04.jpg" alt="Test externo" loading="lazy"><figcaption><b>Generalización a otra fuente:</b> F1 de 0,506 en el test externo frente a 0,597 en las clases compartidas del protegido.</figcaption></figure>
+</div>
+<figure class="fig nb"><img src="img/nb14_05.jpg" alt="Comportamiento operativo" loading="lazy"><figcaption><b>Comportamiento operativo:</b> salidas del sistema en cada conjunto y costo por caso frente a las alternativas. En el test externo, el rechazo devuelve el 66,9 % de imágenes válidas.</figcaption></figure>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb14_07.jpg" alt="Veredicto por criterio" loading="lazy"><figcaption><b>Veredicto por criterio</b> con su intervalo. Azul, cumple con evidencia; ámbar, sin evidencia concluyente; rojo, no cumple.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb14_06.jpg" alt="Desarrollo frente a test" loading="lazy"><figcaption><b>Desarrollo frente a test.</b> En rojo, los criterios en los que el desarrollo fue optimista.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">El veredicto compara el valor y los dos extremos del intervalo con la meta. Antes de nada, el cuaderno revisa la bitácora: cualquier lectura de un módulo no autorizado es un criterio crítico.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def verdict(c):
+    r = RESULTS[c[&quot;key&quot;]]
+    v, lo, hi = r[&quot;value&quot;], r.get(&quot;low&quot;), r.get(&quot;high&quot;)
+    meets = v &gt;= c[&quot;target&quot;] if c[&quot;op&quot;] == &quot;&gt;=&quot; else v &lt;= c[&quot;target&quot;]
+    sure_in = lo &gt;= c[&quot;target&quot;] if c[&quot;op&quot;] == &quot;&gt;=&quot; else hi &lt;= c[&quot;target&quot;]    # todo el intervalo cumple
+    sure_out = hi &lt; c[&quot;target&quot;] if c[&quot;op&quot;] == &quot;&gt;=&quot; else lo &gt; c[&quot;target&quot;]     # todo el intervalo incumple
+    strength = &quot;concluyente&quot; if (meets and sure_in) or (not meets and sure_out) else &quot;no concluyente&quot;
+    return (&quot;cumple&quot; if meets else &quot;no cumple&quot;), strength
+
+# antes de abrir el test: solo los cuadernos autorizados pueden figurar en la bitácora
+prior = access_log[access_log[&quot;notebook&quot;] != NOTEBOOK_ID]
+unauthorized = prior[~prior[&quot;notebook&quot;].isin(ALLOWED_TEST_READERS)]</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Informe por criterio</b>Nunca una sola cifra. El informe muestra cada criterio con su intervalo, su tamaño de muestra y su veredicto.</div>
+<div><b>Comparar con alternativas operativas</b>El costo por caso del sistema se compara con derivar todo al especialista y con el sistema sin abstención. Si no mejora a la alternativa simple, no aporta valor.</div>
+<div><b>Test externo siempre que exista</b>Es la única evidencia de que el sistema funcionará fuera de las condiciones de captura del desarrollo.</div>
+<div><b>Un test nuevo para cada versión</b>Tras cualquier cambio posterior al veredicto, la siguiente evaluación necesita un test que nadie haya visto.</div>
+</div>
+</div></article>
+
+<article class="mod" id="m15"><div class="wrap">
+<div class="mh"><div class="n">15</div><div><h3>Documentación y gobierno</h3><p class="q">¿Puede otra persona auditar el proyecto completo y decidir sobre su despliegue con la información disponible?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Todos los manifiestos, registros y resultados.</div>
+<div><b>Entrega</b>Auditoría de integridad, trazabilidad, riesgos consolidados, plan de monitoreo, ficha del modelo y de datos.</div>
+<div><b>Control</b>CP-15.</div>
+<div><b>Estado</b><span class="st f">CP-15 FAILED</span></div>
+</div>
+<h4>Auditar, trazar, vigilar</h4>
+<p>La documentación no se redacta de memoria: se genera desde los artefactos. Una <strong>auditoría de integridad</strong> comprueba que cada artefacto declarado por cada módulo sigue existiendo con la misma huella. La <strong>matriz de trazabilidad</strong> une cada requisito con su criterio, su evidencia y su estado. El registro de riesgos se consolida con las cuatro funciones del marco NIST AI RMF: gobernar, mapear, medir y gestionar. El <strong>plan de monitoreo</strong> define indicadores observables en producción sin etiquetas (fracción rechazada, derivada, confianza media) con límites de control de una carta p y una revisión muestral del especialista. La <strong>ficha del modelo</strong> y la <strong>ficha de datos</strong> se verifican automáticamente por secciones obligatorias.</p>
+<figure class="fig w70"><img src="fig/f_pchart.svg" alt="Carta p" loading="lazy"><figcaption><b>Carta p para el monitoreo.</b> Tres ventanas fuera del límite superior disparan una revisión.</figcaption></figure>
+<div class="band run">Ejecución en AgroVision AI</div>
+<div class="kp"><div><b>510</b><span>artefactos auditados</span></div><div><b>2</b><span>ausentes, ambos del módulo 03</span></div><div><b>8 de 13</b><span>requisitos cumplidos</span></div><div><b>58</b><span>acciones, 8 de prioridad 1</span></div></div>
+<p>Los dos artefactos ausentes son el manifiesto anotado y el archivo de particiones del módulo 03, escritos en la carpeta equivocada por la celda copiada. El linaje de los presentes es completo. Quedan cinco aprobaciones pendientes y las licencias de tres fuentes sin verificar. La ficha del modelo lo dice sin rodeos: <strong>no apto para despliegue</strong>.</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb15_01.jpg" alt="Integridad" loading="lazy"><figcaption><b>Integridad de los artefactos.</b> La marca roja en el módulo 03 son los artefactos ausentes.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb15_02.jpg" alt="Trazabilidad" loading="lazy"><figcaption><b>Trazabilidad de los requisitos</b> hasta su evidencia, con su prioridad y estado.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb15_04.jpg" alt="Plan de monitoreo" loading="lazy"><figcaption><b>Plan de monitoreo:</b> indicadores sin etiquetas con sus límites y tamaño de la revisión muestral.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb15_05.jpg" alt="Tamaño de test" loading="lazy"><figcaption><b>Tamaño de test necesario</b> para que la sensibilidad de cada clase sea concluyente en la siguiente versión.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">La auditoría recorre el manifiesto de salida de cada módulo y recalcula cada huella. Un artefacto ausente o modificado que no sea una figura es un problema crítico.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">rows = []
+for m in manifests:                                   # un output_manifest.csv por cuaderno
+    nb = Path(m).parent.name
+    for r in pd.read_csv(m).itertuples():
+        path = PROJECT_DIR / r.artifact
+        exists = path.is_file()
+        same = exists and sha256_file(path) == r.sha256
+        status = &quot;intacto&quot; if same else (&quot;ausente&quot; if not exists else &quot;modificado&quot;)
+        rows.append({&quot;notebook&quot;: nb, &quot;artifact&quot;: r.artifact, &quot;status&quot;: status})
+integrity = pd.DataFrame(rows)
+problems = integrity[integrity[&quot;status&quot;].isin([&quot;ausente&quot;, &quot;modificado&quot;])]</code></pre></div>
+<p class="expl">El plan de la siguiente versión invierte otra vez la fórmula de Wilson: dada la sensibilidad observada, cuántas imágenes de test harían concluyente la meta. Si la sensibilidad no supera la meta, ningún tamaño basta y hay que mejorar el modelo.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def needed_n(p, target):
+    &quot;&quot;&quot;Menor tamaño de test con el que una sensibilidad esperada p demostraría la meta.&quot;&quot;&quot;
+    if p &lt;= target:
+        return None                        # ningún tamaño lo demuestra: hay que mejorar el modelo
+    for n in np.unique(np.round(np.geomspace(10, MAX_PLANNED_N, 400)).astype(int)):
+        if wilson(p * n, int(n), z_ev)[0] &gt;= target:
+            return int(n)
+    return None</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>Fichas estándar</b>Model Cards (Mitchell y colaboradores) y Datasheets for Datasets (Gebru y colaboradores) son los formatos de referencia; se completan desde los artefactos, no a mano.</div>
+<div><b>Monitoreo sin etiquetas</b>En producción casi nunca hay etiquetas inmediatas. Las proporciones de salidas y la confianza media detectan desplazamientos antes de que se noten los errores.</div>
+<div><b>Recomendación explícita</b>Si el sistema no cumple el contrato, la documentación lo dice y recomienda no desplegar o un piloto acotado con condiciones.</div>
+<div><b>Herramientas de gobierno</b>Los registros pueden vivir en hojas compartidas, en MLflow o en una plataforma de gobierno; lo importante es que cada decisión tenga autor y evidencia.</div>
+</div>
+</div></article>
+
+<section class="phase" id="f06"><div class="wrap">
+<div class="pk">Fase F06</div>
+<h2>Replicación metodológica</h2>
+<p>La última fase responde a una pregunta sobre la metodología y no sobre el modelo: si sirve para otro problema sin reescribir el código. Es la prueba de que todo lo específico del dominio quedó en el contrato.</p>
+<span class="pq">Compuerta QG-06: ¿la metodología se transfiere a otro dominio sin modificar el código?</span>
+</div></section>
+
+<article class="mod" id="m16"><div class="wrap">
+<div class="mh"><div class="n">16</div><div><h3>Replicación en un segundo cultivo</h3><p class="q">¿La metodología se ejecuta en otro dominio cambiando solo el contrato, y con qué costo?</p></div></div>
+<div class="meta">
+<div><b>Recibe</b>Código sin cambios y contrato del segundo dominio.</div>
+<div><b>Entrega</b>Resultados del segundo dominio, criterios de replicación, costo frente al proyecto principal, cierre de las seis compuertas.</div>
+<div><b>Control</b>CP-16 y compuerta QG-06.</div>
+<div><b>Estado</b><span class="st c">CP-16 CONDITIONAL</span><span class="st c">QG-06 CONDITIONAL</span></div>
+</div>
+<h4>Qué se reutiliza y qué no</h4>
+<table class="stack"><thead><tr><th>Elemento</th><th>Se reutiliza</th><th>Observación</th></tr></thead><tbody>
+<tr><td>Código de los diecisiete módulos</td><td>Sí, sin cambios</td><td>Es lo que la replicación pone a prueba.</td></tr>
+<tr><td>Contrato</td><td>No</td><td>Nuevas clases, fuentes, costos y metas.</td></tr>
+<tr><td>Extractor preentrenado</td><td>Sí</td><td>Se vuelve a medir en el nuevo dominio.</td></tr>
+<tr><td>Reglas de evidencia y adopción</td><td>Sí</td><td>Ambos dominios se juzgan con el mismo estándar.</td></tr>
+<tr><td>Revisión de etiquetas y costos</td><td>No</td><td>Requieren al especialista del nuevo dominio.</td></tr>
+</tbody></table>
+<p>El recorrido esencial se repite en un solo cuaderno: inventario y confusión entre clase y fuente medida con la <strong>V de Cramér</strong> (una V alta indica que la fuente predice la clase), protocolo según el tamaño, referencias (frecuencias, predictor de solo fuente y sonda lineal), confiabilidad con temperatura, abstención y rechazo por Mahalanobis, test externo, latencia y criterios de replicación.</p>
+<div class="band run">Ejecución en AgroVision AI: tomate</div>
+<div class="kp"><div><b>0,559</b><span>F1 de la sonda lineal</span></div><div><b>0,142 a 0,037</b><span>ECE antes y después de temperatura</span></div><div><b>0,872</b><span>AUROC del rechazo</span></div><div><b>6,6 min</b><span>frente a 86,1 del proyecto principal</span></div></div>
+<p>El criterio central, AC-11, se cumplió: el segundo cultivo se ejecutó sin modificar una línea de código. Los bloqueos están en el contrato: el borrador no revisado por un especialista dejó sinónimos duplicados y 16 clases donde debían quedar menos, no hubo test externo y la V de Cramér entre clase y fuente fue 0,68, con la fuente predecible al 99 % desde las representaciones. La sonda supera ampliamente a las frecuencias (0,024) y al predictor de solo fuente (0,053).</p>
+<div class="g2">
+<figure class="fig nb"><img src="img/nb16_01.jpg" alt="Datos de tomate" loading="lazy"><figcaption><b>Datos del cultivo de replicación</b> por clase y fuente; la confusión entre clase y fuente es alta.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb16_03.jpg" alt="Confiabilidad en tomate" loading="lazy"><figcaption><b>Confiabilidad con la misma metodología:</b> temperatura con ajuste cruzado, abstención y rechazo de otros cultivos.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb16_05.jpg" alt="Criterios de replicación" loading="lazy"><figcaption><b>Criterios del contrato de replicación</b> con la misma regla de evidencia que la evaluación final.</figcaption></figure>
+<figure class="fig nb"><img src="img/nb16_06.jpg" alt="Costo de replicación" loading="lazy"><figcaption><b>Costo de reutilizar la metodología</b> y datos disponibles frente a los que exigiría el test.</figcaption></figure>
+</div>
+<div class="band cod">Código esencial</div>
+<p class="expl">El rechazo por Mahalanobis estima una media por clase y una matriz de precisión común con covarianza encogida de Ledoit-Wolf, estable aunque haya pocas imágenes. El puntaje es menos la menor distancia a cualquier clase. La última línea resume la replicación: el código lee otro contrato.</p>
+<div class="code"><div class="ch"><span>Python</span><button type="button">Copiar</button></div><pre><code class="language-python">def mahal_fit(F, y):
+    means = np.stack([F[y == k].mean(axis=0) for k in np.unique(y)])
+    prec = LedoitWolf().fit(F - means[np.searchsorted(np.unique(y), y)]).precision_   # covarianza encogida
+    return means, prec
+
+def mahal_score(F, fitted):
+    means, prec = fitted
+    return -np.stack([np.einsum(&quot;ij,jk,ik-&gt;i&quot;, F - m, prec, F - m) for m in means], axis=1).min(axis=1)
+
+# la misma metodología, otro contrato: el código no cambia
+CONTRACT = yaml.safe_load(open(PROJECT_DIR / &quot;configs&quot; / &quot;crops&quot; / f&quot;{REPLICATION_CROP}.yaml&quot;))</code></pre></div>
+<div class="band opt">Otras opciones y buenas prácticas</div>
+<div class="opts">
+<div><b>El contrato antes que el código</b>Un contrato revisado por el especialista del nuevo dominio evita clases duplicadas, sinónimos mal resueltos y costos sin sentido.</div>
+<div><b>Medir el costo de reutilizar</b>Tiempo de cómputo, líneas de código cambiadas e intervención humana. Si cambiar de dominio exige reescribir, el código no era genérico.</div>
+</div>
+</div></article>
+
+<style>
+.cierre{background:var(--deep);color:#E6EAF6;padding:52px 0}
+.cierre h2{color:#fff;font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.cierre p{color:#C9D3F2;max-width:880px}
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:22px 0}
+.chain div{background:#141a3f;border-top:4px solid var(--blue);border-radius:0 0 8px 8px;padding:12px;font-size:13.5px;color:#C9D3F2}
+.chain div.f{border-top-color:var(--cyan);background:#1A1C63}
+.chain b{display:block;color:#fff;font-size:17px;margin-bottom:4px}
+@media(max-width:900px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cierre table td{border-bottom-color:#2a3260;color:#E6EAF6}.cierre tbody tr:nth-child(even) td{background:#121736}
+.cierre .fig{background:#fff}
+.cierre h3{color:#fff;font-size:24px;margin:30px 0 10px}
+.cost{margin:10px 0 20px;max-width:760px}
+.cost div{display:grid;grid-template-columns:200px minmax(0,1fr) 70px;gap:10px;align-items:center;margin:7px 0;font-size:14.5px}
+.cost i{display:block;height:22px;border-radius:4px;background:var(--blue)}
+.cost div:first-child i{background:#6E86D8}.cost div:nth-child(3) i{background:var(--cyan)}
+.cost b{color:#fff;text-align:right}
+@media(max-width:600px){.cost div{grid-template-columns:minmax(0,1fr) 60px}.cost i{grid-column:1/3;grid-row:2}}
+.lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lessons div{background:#141a3f;border-radius:10px;padding:14px 16px;font-size:15px;color:#C9D3F2}
+.lessons b{display:block;color:#fff;margin-bottom:4px}
+@media(max-width:820px){.lessons{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="cierre" id="cierre"><div class="wrap">
+<h2>Veredicto: no apto para desplegar, por razones bien documentadas</h2>
+<p>El sistema no cumple el contrato, pero la metodología sí cumplió su función: detectó a tiempo las causas, las registró, midió cada criterio con su incertidumbre y emitió una recomendación inequívoca. Un proceso que hubiera reportado solo la sensibilidad de CMD (0,964) habría producido un informe atractivo y un despliegue peligroso.</p>
+<div class="chain">
+<div><b>QG-01</b>CONDITIONAL. Costos sin validar.</div>
+<div><b>QG-02</b>CONDITIONAL. Ruido alto sin revisión humana.</div>
+<div><b>QG-03</b>CONDITIONAL. Validación fija por presupuesto.</div>
+<div><b>QG-04</b>CONDITIONAL. Candidatos superan la línea base.</div>
+<div class="f"><b>QG-05</b>FAILED. Tres Must incumplidos y bitácora irregular.</div>
+<div><b>QG-06</b>CONDITIONAL. Código sin cambios; contrato sin revisar.</div>
+</div>
+<p>Las condiciones de las fases tempranas ya anunciaban el resultado: el techo medible del módulo 04 era inferior a la meta, el tamaño de test del módulo 03 hacía inverificable la sensibilidad por clase y el desplazamiento de dominio de los módulos 02 y 03 anticipaba la caída en el test externo.</p>
+
+<h3>Costo esperado por caso en el test protegido</h3>
+<div class="cost">
+<div><span>Sin abstención ni rechazo</span><i style="width:100%"></i><b>4,97</b></div>
+<div><span>Sistema completo</span><i style="width:81.5%"></i><b>4,05</b></div>
+<div><span>Todo al especialista</span><i style="width:80.5%"></i><b>4,00</b></div>
+</div>
+<p>La abstención y el rechazo evitan que el clasificador pierda dinero, pero el clasificador todavía no es lo bastante bueno como para ahorrarlo. Tres afecciones virales se declararon sanas y dos de ellas fueron decididas por el sistema sin pasar por el especialista.</p>
+
+<h3>Lecciones que se llevan al siguiente proyecto</h3>
+<div class="lessons">
+<div><b>El tamaño se decide antes de modelar</b>Si las clases no alcanzan el tamaño de test derivado en el módulo 00, ninguna meta por clase será verificable. Se consiguen datos antes de entrenar.</div>
+<div><b>Congelado primero</b>El ajuste completo superó al congelado por +0,040 sin significación. Se exige evidencia antes de pagar el costo del ajuste.</div>
+<div><b>El especialista es un hito del plan</b>Sin revisión humana el ruido no se mide y 47 imágenes quedaron con peso cero. Las horas del especialista se agendan desde el inicio.</div>
+<div><b>El dominio se anticipa con datos</b>Las fuentes eran separables al 100 % desde el módulo 02. Diversificar fuentes en el desarrollo o capturar datos propios es la respuesta.</div>
+<div><b>El rechazo se ajusta con varias fuentes</b>Ajustado solo con la fuente principal, devolvió el 66,9 % de imágenes válidas de otra fuente.</div>
+<div><b>Nunca copiar celdas de configuración</b>Cada cuaderno deriva su identificador de su nombre de archivo y lo verifica al inicio. Una línea de código habría evitado el fallo crítico del CP-14.</div>
+</div>
+</div></section>
+
+<style>
+.foot{background:#070914;color:#9FB0E0;padding:30px 0;font-size:14px;border-top:3px solid var(--cyan)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.foot img{height:56px;width:auto}
+.foot a{color:var(--cyan);text-decoration:none;font-weight:600}
+dialog.lb{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog.lb::backdrop{background:rgba(7,9,20,.88)}
+dialog.lb img{display:block;max-width:96vw;max-height:88vh;width:auto;height:auto;background:#fff;border-radius:8px}
+dialog.lb button{position:fixed;top:14px;right:16px;background:var(--cyan);color:var(--deep);border:0;border-radius:6px;font:700 15px Inter,sans-serif;padding:10px 16px;cursor:pointer;min-height:44px}
+</style>
+<footer class="foot"><div class="wrap">
+<img src="logo_h.png" alt="DAiMViXiOn">
+<div style="overflow-wrap:anywhere">Programa Visión por Computador: Detección y Seguimiento<br>administracion@daimvixionai.com<br>proyectos@daimvixionai.com<br>+51 991 429 347</div>
+<a href="https://daimvixionai.com">daimvixionai.com</a>
+</div></footer>
+
+<dialog class="lb" id="lb"><button type="button" id="lbx">Cerrar</button><img id="lbi" alt=""></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script>
+{
+  const panel = document.getElementById('panel');
+  for (const a of document.querySelectorAll('.md')) {
+    const show = () => {
+      for (const o of document.querySelectorAll('.md.on')) o.classList.remove('on');
+      a.classList.add('on');
+      panel.innerHTML = '';
+      const b = document.createElement('b'); b.textContent = 'Módulo ' + a.querySelector('i').textContent + '. ' + a.textContent.replace(a.querySelector('i').textContent, '').trim();
+      const p = document.createElement('p'); p.textContent = a.dataset.q;
+      const s = document.createElement('small'); s.textContent = 'Pulse el módulo para ir a su explicación completa.';
+      panel.append(b, p, s);
+    };
+    a.addEventListener('mouseenter', show);
+    a.addEventListener('focus', show);
+  }
+  for (const btn of document.querySelectorAll('.code button')) {
+    btn.addEventListener('click', async () => {
+      const txt = btn.closest('.code').querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copiado'; }
+      catch (e) { btn.textContent = 'No disponible'; }
+      setTimeout(() => { btn.textContent = 'Copiar'; }, 1600);
+    });
+  }
+  const lb = document.getElementById('lb'), lbi = document.getElementById('lbi');
+  for (const img of document.querySelectorAll('.fig img')) {
+    img.addEventListener('click', () => { lbi.src = img.src; lbi.alt = img.alt; try { lb.showModal(); } catch (e) {} });
+  }
+  document.getElementById('lbx').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+  try { if (window.Prism) Prism.highlightAll(); } catch (e) {}
+}
+</script>
+</body>
+</html>
